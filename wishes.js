@@ -8,7 +8,17 @@ const sample = {
 
 const byId = id => document.getElementById(id);
 const packet = JSON.parse(byId('gift-note')?.textContent || 'null');
-const cacheKey = 'evergreen.note.v1.' + (packet?.id || location.pathname);
+const site = 'https://wowath.github.io/soft-orbit/';
+// Keep the letter in the URL fragment so it isn't uploaded to the host.
+// The encoding makes it safe to paste into a URL. Anyone with the link can read it.
+function invitation(note) {
+  const bytes = new TextEncoder().encode(JSON.stringify([note.name, note.body, note.sender]));
+  const data = btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+  return site + '#v1.' + data;
+}
+const shared = location.hash.startsWith('#v1.');
+let brokenLink = shared;
+const cacheKey = 'evergreen.note.v1.' + (shared ? location.hash : packet?.id || location.pathname);
 const field = (text, max) => typeof text === 'string' ? text.trim().slice(0, max) : '';
 function clean(note) {
   return { name:field(note.name, 18), body:field(note.body, 600), sender:field(note.sender, 24) };
@@ -16,11 +26,28 @@ function clean(note) {
 function initialNote() {
   try {
     const saved = JSON.parse(localStorage.getItem(cacheKey));
-    if (saved && field(saved.body,600)) return clean(saved);
-  } catch { /* A local file can still be read and exported with storage disabled. */ }
+    if (saved && field(saved.body,600)) {
+      brokenLink = false;
+      return clean(saved);
+    }
+  } catch { /* The note still works with browser storage disabled. */ }
+  if (shared && location.hash.length <= 6200) {
+    try {
+      const encoded = location.hash.slice(4).replaceAll('-','+').replaceAll('_','/');
+      const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      if (Array.isArray(data) && data.length === 3 && data.every(t => typeof t === 'string') && data[1].trim()) {
+        brokenLink = false;
+        return clean({ name:data[0], body:data[1], sender:data[2] });
+      }
+    } catch { /* A truncated link should not prevent the scene from starting. */ }
+  }
   return packet ? clean(packet) : sample;
 }
 let saved = initialNote();
+window.addEventListener('hashchange', () => {
+  if (shared || location.hash.startsWith('#v1.')) location.reload();
+});
 
 const paper = `
   <span class="paper-face">
@@ -46,6 +73,7 @@ function typeset(sheet, note) {
 }
 
 export function mountWishes({ syncPause, notify }) {
+  if (brokenLink) notify('链接不完整，当前显示示例祝福。请重新打开完整的专属链接。');
   const write = byId('write-dialog'), read = byId('read-dialog');
   const form = byId('write-form'), status = byId('write-status');
   const name = byId('recipient'), body = byId('wish-body'), sender = byId('sender');
@@ -53,7 +81,8 @@ export function mountWishes({ syncPause, notify }) {
   const compact = byId('letter').querySelector('.greeting');
   const download = byId('export-button');
   const values = () => clean({ name:name.value, body:body.value, sender:sender.value });
-  const tip = '保存到当前浏览器，或下载含音乐和这封信的完整网页送给朋友。';
+  const address = byId('share-address');
+  const tip = '保存到本机，或把专属链接发给朋友。拿到链接的人都能读到这封信。';
 
   function refresh() {
     typeset(compact, saved);
@@ -74,6 +103,8 @@ export function mountWishes({ syncPause, notify }) {
     syncPause();
   }
   function updatePreview() {
+    address.hidden = true;
+    address.value = '';
     body.setCustomValidity(body.value.trim() ? '' : '请写下一句祝福。');
     byId('wish-count').textContent = body.value.length + ' / 600';
     typeset(preview, values());
@@ -105,6 +136,23 @@ export function mountWishes({ syncPause, notify }) {
   });
   const readLetter = () => open(read);
   byId('read-button').addEventListener('click', readLetter);
+  byId('share-button').addEventListener('click', async () => {
+    if (!form.reportValidity()) return;
+    const note = values();
+    const url = invitation(note);
+    commit(note);
+    try {
+      await navigator.clipboard.writeText(url);
+      address.hidden = true;
+      status.textContent = url.length > 2000 ? '已复制。链接较长，请确认发送时没有被截断，也可以下载赠送版。' : '专属链接已复制，可以直接发给对方。改动祝福后，请重新复制。';
+    } catch {
+      address.value = url;
+      address.hidden = false;
+      address.focus();
+      address.select();
+      status.textContent = '请手动复制下方的完整链接，包含 # 后面的内容。';
+    }
+  });
   download.addEventListener('click', async () => {
     if (!form.reportValidity() || download.disabled) return;
     const note = values();

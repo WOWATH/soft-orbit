@@ -46,7 +46,9 @@
 .write-actions button { font-size: 14px; border: 1px solid #dbe4dd6b; height: 43px; padding: 0 17px; gap: 6px; white-space: nowrap }
 .write-actions button:hover { border-color: var(--gold); box-shadow: 0 0 22px #ffdf981a }
 .write-actions .icon { width: 17px; height: 17px }
-#export-button { background: linear-gradient(112deg,#ffedc1,#eec583); border-color: #ffe5ae; color: #392e17; font-weight: 600 }
+#share-button { background: linear-gradient(112deg,#ffedc1,#eec583); border-color: #ffe5ae; color: #392e17; font-weight: 600 }
+.share-info { min-width: 0 }
+#share-address { width: 100%; margin-top: 5px; padding: 5px; background: #06192b; border: var(--hairline); border-radius: 4px }
 #read-dialog {
   background-color: #fff3d8; border: 0; border-radius: 6px; width: min(575px,94vw);
   max-height: 92dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #af894d #fcebc8;
@@ -75,7 +77,9 @@
   .writer input, .writer textarea { font-size: 16px; padding: 7px 10px }
   .writer textarea { height: 135px }
   .writer-bottom { order: 1; flex-direction: column-reverse; padding-top: 0; gap: 11px; border: 0 }
-  .write-actions { gap: 8px; width: 100% }
+  .write-actions { gap: 8px; width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #share-button { grid-column: 1 / -1 }
+  .share-info { width: 100% }
   .write-actions button { flex: 1; padding: 0 6px; gap: 4px; font-size: 13px }
   .preview-scroll { order: 2; max-height: none; overflow: visible }
   #write-status { font-size: 12px; text-align: center }

@@ -18,6 +18,7 @@
   <svg class="symbols" aria-hidden="true"><defs>
     <symbol id="quill" viewBox="0 0 24 24"><path d="M3 21 15.5 8.5M6 18c.6-8 5.6-14 15-15-.5 4.2-1.6 7.2-4.2 9.6l-4 .6 1.4 1.8c-2.2 1.6-5.1 2.6-8.2 3Z"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
     <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol>
     <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 1 5 5m0-5-5 5"/></symbol>
     <symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
@@ -127,10 +128,14 @@
       </div>
       <section class="preview-scroll" aria-label="信纸预览" tabindex="0"><div class="greeting" id="wish-preview"></div></section>
       <div class="writer-bottom">
-        <p id="write-status" role="status"></p>
+        <div class="share-info">
+          <p id="write-status" role="status"></p>
+          <input id="share-address" type="text" aria-label="专属链接" readonly hidden>
+        </div>
         <div class="write-actions">
           <button type="submit"><svg class="icon"><use href="#done"/></svg>保存祝福</button>
           <button id="export-button" type="button"><svg class="icon"><use href="#download"/></svg>下载赠送版</button>
+          <button id="share-button" type="button"><svg class="icon"><use href="#link"/></svg>复制专属链接</button>
         </div>
       </div>
     </form>
