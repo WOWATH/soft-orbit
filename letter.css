@@ -1,0 +1,94 @@
+/* These layers share a 600 by 400 stationery coordinate system. */
+#letter {
+  position: absolute; left: 0; top: 0; width: 600px; height: 400px;
+  display: block; border-radius: 0; color: #782421; cursor: default;
+  background: transparent; transition: none; pointer-events: none;
+  transform-origin: center; -webkit-touch-callout: none;
+}
+#letter.ready { pointer-events: auto; cursor: pointer }
+#letter:focus-visible { outline-offset: 10px }
+#letter::before {
+  content: ''; position: absolute; inset: -58% -47%; opacity: .88;
+  background: radial-gradient(ellipse, #ffc16147 2%, #f2b56926 39%, transparent 70%);
+  pointer-events: none;
+}
+#letter > *, .envelope > *, .envelope .fold svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.envelope { border-radius: 6px; box-shadow: 0 26px 55px -14px #000815c4, 0 3px 4px #2e000783 }
+.envelope .fold { transform-origin: center top; height: 64%; filter: drop-shadow(0 6px 6px #3d071889) }
+.envelope .seal { inset: 45% auto auto 40.5%; width: 19%; height: auto; filter: drop-shadow(0 6px 7px #30040ba8) }
+.greeting {
+  display: block; color: #2e493c; font-family: var(--serif);
+  container-type: inline-size; text-align: left; background-color: #ffedcd;
+  border-radius: 4px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 1px #ae7946, 0 2px #f7dfaa, 0 3px 2px #764425, 0 7px 14px #29080a57, 0 8px 54px -9px #260719a1;
+}
+.paper-face {
+  display: flex; flex-direction: column;
+  min-height: 105cqw; padding: 13cqw 10cqw 17cqw;
+  border-image: url('./holly.png') 42% 31% 42% fill / 28cqw 31cqw 28cqw 31cqw stretch round;
+}
+.english {
+  display: block; width: 66cqw; height: 14cqw; margin-left: 2.5cqw; flex-shrink: 0; align-self: center;
+  color: transparent; font-size: 0;
+  background: linear-gradient(166deg,#681020 12%,#b02a36 37%,#771324 55%,#a22b2d 85%);
+  mask: url('./lettering.svg') no-repeat center / contain;
+  -webkit-mask: url('./lettering.svg') no-repeat center / contain;
+}
+@supports not (mask-image: url("")) {
+  .english { background: none; color: #8c182b; font: italic 8cqw/14cqw Georgia, serif; text-align: center }
+}
+.chinese {
+  font: 600 5.1cqw/1.45 var(--serif); text-align: center; color: #224f40;
+  display: block; margin: 3.6cqw 0 3.4cqw; letter-spacing: .075em; overflow-wrap: anywhere;
+}
+.chinese::before, .chinese::after {
+  content: ""; display: inline-block; width: 6.5cqw; height: 1.6cqw; vertical-align: middle; margin: 0 2cqw .6cqw;
+  background: linear-gradient(90deg, transparent, #996126) left center / 5cqw 1px no-repeat,
+    radial-gradient(circle,#b27d30 0 .38cqw, transparent .5cqw) right center / 1.4cqw 1.4cqw no-repeat;
+}
+.chinese::after { transform: rotate(180deg) }
+.chinese.long { font-size: 4.15cqw; letter-spacing: .03em; text-wrap: balance }
+.chinese.long::before, .chinese.long::after { display: none }
+.prose, .signature {
+  display: block; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 500 4.06cqw/1.66 var(--serif); color: #312d22;
+}
+.signature { font-size: 3.6cqw; color: #873228; align-self: flex-end; margin: auto 14cqw 0 0; max-width: 64cqw; padding-top: 2cqw }
+.signature:empty { display: none }
+#letter .paper-face {
+  height: 100%; min-height: 0; padding-bottom: 14.5cqw;
+  padding-top: calc(21cqw - 8cqw * var(--unfold,0));
+}
+#stage[data-delivered] #letter.ready .greeting { pointer-events: auto; cursor: zoom-in }
+#letter .prose { -webkit-text-stroke: .32px; min-height: 0; overflow: hidden; opacity: var(--unfold); flex: 0 1 auto }
+#letter .signature { opacity: var(--unfold); flex-shrink: 0 }
+#letter .dense .prose { font-size: 3.84cqw; line-height: 1.57 }
+#letter .truncated .prose { mask-image: linear-gradient(#000 72%,transparent) }
+.greeting .gilding {
+  position: absolute; inset: 0; background: linear-gradient(107deg,transparent 37%,#fffae097 48%,transparent 59%);
+  mix-blend-mode: screen;
+}
+#stage[data-chapter="4"] .stage-hint, #stage[data-chapter="4"] .view-tools { visibility: hidden }
+#stage[data-chapter="4"] #camera-preview { width: min(13vw, 168px); bottom: max(14px,env(safe-area-inset-bottom)) }
+#stage[data-chapter="4"] #tree-canvas { cursor: default }
+#stage[data-chapter="4"][data-delivered] #tree-canvas { cursor: pointer }
+#stage[data-chapter="4"][data-delivered] .caption h1 { display: none }
+.letter-actions { display: none; margin-top: 6px }
+.letter-actions button { font-size: 14px; gap: 7px; padding: 6px 12px; color: #ffe3ae; pointer-events: auto }
+.letter-actions .icon { width: 17px; height: 17px }
+.letter-actions button:hover { background: #ffdfb317 }
+#stage[data-delivered] .letter-actions { display: flex; align-items: center; justify-content: center; gap: 8px }
+#stage[data-delivered] .letter-actions::before { content: ""; background: #ffd4966b; height: 13px; width: 1px }
+#read-button { order: -1 }
+#stage[data-delivered] .actions { margin-top: 11px }
+@media(max-height: 620px) {
+  #stage[data-delivered] .caption p { display: none }
+  .letter-actions { margin-top: 0 }
+}
+@media(max-width: 730px) and (orientation: portrait) {
+  #stage[data-chapter="4"] #camera-preview { width: 74px; top: max(125px,16%); bottom: auto; opacity: .83 }
+  #stage[data-chapter="4"] #camera-status { font-size: 10px }
+}
+@media(max-height: 550px) and (orientation: landscape) {
+  #stage[data-chapter="4"] #camera-preview { width: 78px; bottom: 7px }
+}

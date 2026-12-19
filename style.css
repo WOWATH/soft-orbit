@@ -1,0 +1,233 @@
+:root {
+  color-scheme: dark;
+  font-family: "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --ivory: #fff4d9;
+  --gold: #f8d699;
+  --glass: rgba(5, 24, 39, .66);
+  --hairline: 1px solid #cde8f036;
+  --serif: "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif;
+  --inset: clamp(20px, 3.25vw, 66px);
+  --top: max(env(safe-area-inset-top), clamp(20px, 4vh, 48px));
+  --bottom: max(env(safe-area-inset-bottom), clamp(20px, 4vh, 48px));
+}
+* { box-sizing: border-box }
+[hidden], .symbols { display: none !important }
+body { margin: 0; background: #061827; color: var(--ivory) }
+button, canvas { -webkit-tap-highlight-color: transparent }
+button {
+  color: inherit; font: inherit; cursor: pointer; background: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; border-radius: 100px;
+  transition: color .2s, background-color .2s, border-color .2s, box-shadow .24s, transform .2s;
+}
+button:focus-visible, #tree-canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+button:active { transform: scale(.965) }
+button:disabled { opacity: .65; cursor: progress }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; flex: none; pointer-events: none }
+#stage {
+  position: relative; isolation: isolate; overflow: hidden; user-select: none; -webkit-user-select: none;
+  width: 100%; height: 100vh; height: 100dvh; min-height: 320px;
+}
+.landscape, #weather, #trails, .scene-frame, .scene-frame canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.landscape {
+  background: linear-gradient(to bottom, #000b184a, transparent 26%, transparent 63%, #06162838 75%, #041422ed 100%),
+    radial-gradient(ellipse at 50% 49%, #020d17a1 0%, #02111f55 31%, transparent 65%), url('./winter.png') center / 100% 100% no-repeat;
+}
+.scene-frame { top: max(88px, 11%); bottom: max(140px, 16.5%); height: auto }
+.scene-frame #tree-canvas {
+  cursor: grab; pointer-events: auto; touch-action: none; -webkit-touch-callout: none;
+  mask-image: linear-gradient(transparent, #000 3%, #000 95%, transparent);
+}
+#tree-canvas:active { cursor: grabbing }
+#stage[data-chapter="1"] #tree-canvas,
+#stage[data-chapter="2"]:has(.prompt[data-phase="revealing"]) #tree-canvas {
+  mask-image: linear-gradient(transparent, #000 3%, #000 83%, transparent 97%);
+}
+#tree-canvas:focus-visible { outline-offset: -2px }
+.topbar, footer { position: absolute; left: var(--inset); right: var(--inset); display: flex; align-items: center; justify-content: space-between; pointer-events: none }
+.topbar { top: var(--top); align-items: flex-start }
+.brand { display: flex; align-items: center; gap: 10px; font: italic 500 clamp(26px, 2.4vw, 37px)/1 Georgia, "Times New Roman", serif; letter-spacing: -.04em; text-shadow: 0 2px 10px #021320 }
+.brand img { width: 35px; height: 43px; filter: drop-shadow(0 1px 8px #ffcf6a47) }
+.tools, .view-tools { display: flex; align-items: center; gap: 10px; pointer-events: auto }
+.tools button, .view-tools, #guide-close {
+  border: var(--hairline); background: #0620337a; backdrop-filter: blur(12px); color: #edf4ec;
+}
+.tools button, #guide-close { width: 42px; height: 42px }
+.tools button:hover, #guide-close:hover, .view-tools button:hover, #audio-button[aria-pressed="true"] { background: #20465ac9; color: var(--gold); border-color: #e6cb9585 }
+.milestones {
+  list-style: none; margin: 0; padding: 0; position: absolute; left: 50%; transform: translateX(-50%);
+  display: grid; grid-template-columns: repeat(4, clamp(83px, 7.6vw, 115px));
+}
+.milestones li {
+  position: relative; display: grid; justify-items: center; gap: 8px; color: #d6e5e7bf;
+  font-size: 13px; letter-spacing: .12em; text-shadow: 0 1px 6px #021422;
+}
+.milestones .icon {
+  width: 38px; height: 38px; background: #071b2b91; border: var(--hairline); padding: 8px; border-radius: 50%;
+  transition: color .45s, border-color .45s, box-shadow .45s, background .45s;
+}
+.milestones li:not(:last-child)::after {
+  content: ""; position: absolute; top: 19px; left: calc(50% + 25px); width: calc(100% - 50px); height: 1px;
+  background: linear-gradient(to right, transparent, #adc2c777 16%, #adc2c777 84%, transparent);
+}
+.milestones li[data-state="current"], .milestones li[data-state="done"] { color: var(--gold) }
+.milestones li[data-state="current"] .icon { background: #edc68730; box-shadow: 0 0 26px #fdd88634, inset 0 0 10px #ffde9447; border-color: #f5ce8b; color: #ffe0a4 }
+.milestones li[data-state="current"]::before {
+  content: ""; position: absolute; top: -4px; width: 46px; height: 46px; border-radius: 50%;
+  background: conic-gradient(#ffe6ac var(--hold, 0%), transparent 0);
+  mask-image: radial-gradient(closest-side, transparent 88%, #000 90% 98%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 88%, #000 90% 98%, transparent 100%);
+}
+.milestones li[data-state="done"] .icon { background: #0b2d35b8; border-color: #c3a36d }
+.milestones li[data-state="done"]::after { background: linear-gradient(to right, transparent, #eac384aa 18%, #eac384aa 82%, transparent) }
+.prompt {
+  position: absolute; left: 50%; bottom: var(--bottom); transform: translateX(-50%); text-align: center;
+  width: min(620px, 97%); pointer-events: none;
+}
+.caption { text-shadow: 0 1px 10px #001627, 0 0 22px #04101f }
+.caption h1 {
+  margin: 0; display: flex; align-items: center; justify-content: center; gap: 16px;
+  font: 500 clamp(27px, 3.6vh, 42px)/1.26 var(--serif); letter-spacing: .11em; color: #fff1cb;
+}
+.caption h1::before, .caption h1::after {
+  content: ""; width: 52px; height: 10px;
+  background: linear-gradient(90deg,transparent,#e9c684) left center / calc(100% - 9px) 1px no-repeat,
+    radial-gradient(ellipse, #fff 0, #e7b974 38%, transparent 62%) right center / 8px 9px no-repeat;
+}
+.caption h1::after { transform: scaleX(-1) }
+.caption p { margin: 7px 0 0; color: #e1ecee; font-size: 14px; line-height: 1.55; letter-spacing: .065em }
+.caption.in { animation: enter .55s ease-out both }
+@keyframes enter { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.actions { display: flex; gap: 13px; justify-content: center; margin-top: clamp(13px, 2vh, 22px) }
+.actions button {
+  position: relative; pointer-events: auto; min-height: 48px; min-width: 154px; padding: 0 25px;
+  gap: 9px; letter-spacing: .065em; font-size: 15px; border: 1px solid #e4ddc978;
+  background: var(--glass); backdrop-filter: blur(12px); box-shadow: 0 6px 24px #03121f30;
+}
+.actions #camera-button[aria-pressed="false"], #stage[data-camera="active"] #journey-action[data-replay="true"] {
+  color: #382a13; border-color: #ffe6af; background: linear-gradient(122deg, #ffe9b5, #ecc27f);
+  box-shadow: inset 0 1px 0 #ffffff7a, 0 0 28px #ffc97928; font-weight: 550;
+}
+.actions button:hover { border-color: #ffe8b9; box-shadow: 0 0 32px #ffe3a434; transform: translateY(-1px) }
+.actions button:active { transform: none }
+.actions #camera-button[aria-pressed="true"] { color: #bdefda; border-color: #89e6bd80 }
+#journey-action { touch-action: none; -webkit-touch-callout: none; overflow: hidden; isolation: isolate }
+#journey-action[aria-disabled="true"] { border-color: #dcbf7f55; cursor: default; color: #efdba8 }
+#journey-action .icon, #action-label { z-index: 1 }
+#journey-progress { position: absolute; inset: 0; pointer-events: none }
+#journey-fill { height: 100%; width: 100%; display: block; transform: scaleX(0); transform-origin: left; background: linear-gradient(115deg, #ce9c5050, #e2b36199); border-right: 2px solid #ffe8ac }
+footer { bottom: var(--bottom); height: 48px; color: #dce9ecbd; font-size: 13px }
+.stage-hint { display: flex; align-items: center; gap: 9px; text-shadow: 0 1px 6px #051322 }
+.stage-hint .icon { width: 15px; height: 17px }
+.view-tools { gap: 0; border-radius: 100px; font-size: 12px; padding: 2px 4px; backdrop-filter: blur(10px) }
+.view-tools button { width: 34px; height: 34px }
+.view-tools .icon { width: 16px; height: 16px }
+#zoom-value { min-width: 38px; font-variant-numeric: tabular-nums; text-align: center }
+#reset-view { margin-left: 5px }
+#reset-view::before { content: ""; position: absolute; margin-left: -38px; height: 14px; width: 1px; background: #cde8f042 }
+#camera-preview {
+  position: absolute; left: var(--inset); bottom: var(--bottom); width: clamp(164px, 16vw, 246px); aspect-ratio: 4/3;
+  border-radius: 16px; background: #071a28; border: 1px solid #bbdbcf66; overflow: hidden; pointer-events: none;
+}
+#camera-video, #hand-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+#camera-video { transform: scaleX(-1) }
+#camera-status { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; padding: 16px 4px 7px; font-size: 12px; background: linear-gradient(transparent, #021321d6); color: #fcf4dc }
+#stage:is([data-camera="active"],[data-camera="loading"]) .stage-hint { visibility: hidden }
+#camera-message {
+  position: absolute; top: 17%; left: 50%; transform: translateX(-50%); padding: 12px 20px; max-width: min(460px, 92%);
+  font-size: 14px; line-height: 1.6; color: var(--ivory); background: #081928ec; border: var(--hairline); border-radius: 12px;
+}
+dialog {
+  width: min(430px, 93vw); max-height: 88dvh; padding: 0; border: 1px solid #b7d0d242;
+  border-radius: 22px; background: linear-gradient(150deg, #163848, #091e2c 65%); color: var(--ivory); box-shadow: 0 24px 70px #010b18aa;
+}
+dialog::backdrop { background: #020d1b9c; backdrop-filter: blur(6px) }
+.guide-body { padding: 24px }
+.guide-header { display: flex; align-items: center; justify-content: space-between }
+.guide-header h2 { margin: 0; font: 500 25px var(--serif); letter-spacing: .06em }
+#guide-close { width: 34px; height: 34px }
+.guide-body p, .guide-steps span { font-size: 14px; line-height: 1.7; color: #c4d6dd }
+.guide-body p { margin: 13px 0 0 }
+.guide-body .note { color: #a3bfc7; font-size: 12px }
+.guide-steps { list-style: none; padding: 0; margin: 15px 0 }
+.guide-steps li { border-top: var(--hairline); display: flex; gap: 16px; align-items: center; padding: 11px 0 }
+.guide-steps li:last-child { border-bottom: var(--hairline) }
+.guide-steps .icon { color: var(--gold); width: 24px; height: 24px }
+.guide-steps strong { display: block; font-size: 15px; font-weight: 500; margin-bottom: 2px }
+.guide-steps span { font-size: 13px }
+@media (max-aspect-ratio: 1/1) {
+  .landscape { background-image: linear-gradient(to bottom, #0013264a, transparent 30%, transparent 61%, #05182b44 72%, #041526f5 100%), radial-gradient(ellipse at 50% 48%, #05152361, transparent 58%), url('./winter-portrait.png') }
+  .scene-frame { top: 13%; bottom: 17% }
+}
+@media (max-width: 900px) {
+  :root { --inset: 21px; --top: max(20px, env(safe-area-inset-top)); --bottom: max(20px, env(safe-area-inset-bottom)) }
+  .milestones { grid-template-columns: repeat(4, 74px) }
+  .stage-hint { visibility: hidden }
+  .tools { gap: 7px }
+  .view-tools { display: none }
+}
+@media (max-width: 730px) and (orientation: portrait) {
+  .brand { font-size: 24px; gap: 6px }
+  .brand img { width: 25px; height: 32px }
+  .tools button { width: 34px; height: 34px }
+  .tools .icon { width: 17px; height: 17px }
+  .milestones { top: 55px; grid-template-columns: repeat(4, clamp(61px, 18.5vw, 80px)) }
+  .milestones li { gap: 5px; font-size: 12px }
+  .milestones .icon { width: 31px; height: 31px; padding: 6px }
+  .milestones li[data-state="current"]::before { width: 39px; height: 39px }
+  .milestones li:not(:last-child)::after { top: 15px; left: calc(50% + 20px); width: calc(100% - 40px) }
+  .scene-frame { top: max(120px, 16%); bottom: max(120px, 18%) }
+  .caption h1 { font-size: clamp(23px, 6vw, 29px); gap: 10px }
+  .caption h1::before, .caption h1::after { width: 28px }
+  .caption p { font-size: 13px; margin-top: 7px; letter-spacing: .03em }
+  .actions { gap: 10px; margin-top: 16px }
+  .actions button { min-height: 45px; min-width: min(150px, 43vw); padding: 0 12px; font-size: 14px; gap: 7px }
+  #camera-preview { width: clamp(80px, 25vw, 125px); bottom: auto; top: max(134px,18.5%); left: 12px; border-radius: 10px }
+  #camera-status { font-size: 11px; padding: 9px 0 4px }
+  #camera-message { width: 90%; top: 25% }
+}
+@media (max-height: 700px) {
+  :root { --top: max(13px,env(safe-area-inset-top)); --bottom: max(14px,env(safe-area-inset-bottom)) }
+  .caption h1 { font-size: 24px }
+  .caption p { font-size: 13px; margin-top: 4px }
+  .actions { margin-top: 11px }
+  .actions button { min-height: 40px }
+  .scene-frame { bottom: max(118px, 17%) }
+}
+@media (max-height: 550px) and (orientation: landscape), (max-width: 640px) and (orientation: landscape) {
+  :root { --inset: 14px; --top: 10px; --bottom: 10px }
+  .scene-frame { top: max(57px,14%); bottom: max(100px,17%) }
+  .tools button { width: 32px; height: 32px }
+  .brand { font-size: 22px; gap: 4px }
+  .brand img { width: 23px; height: 32px }
+  .milestones { grid-template-columns: repeat(4, 54px) }
+  .milestones .icon { width: 27px; height: 27px; padding: 5px }
+  .milestones li[data-state="current"]::before { width: 35px; height: 35px }
+  .milestones li { font-size: 11px; gap: 2px }
+  .milestones li:not(:last-child)::after { top: 13px; left: calc(50% + 16px); width: calc(100% - 32px) }
+  .caption h1 { font-size: 19px; gap: 8px }
+  .caption p { margin-top: 2px; font-size: 12px }
+  .stage-hint, .view-tools { display: none }
+  .actions { margin-top: 7px }
+  .actions button { min-height: 35px; font-size: 13px; min-width: 126px; padding: 0 12px }
+  #camera-preview { width: 112px }
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  .scene-frame { bottom: 82px }
+  .prompt[data-phase="waiting"] h1, .prompt:not([data-phase="waiting"]) p { display: none }
+  .caption p { font-size: 14px; color: var(--ivory) }
+}
+@media (max-width: 500px) and (orientation: landscape) {
+  .brand { font-size: 0 }
+  .tools { gap: 3px }
+  .milestones { left: 42%; grid-template-columns: repeat(4, 43px) }
+  .milestones li { letter-spacing: 0 }
+  .milestones li:not(:last-child)::after { display: none }
+  #camera-preview { width: 80px; left: 6px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caption.in { animation: none }
+  button, .milestones .icon { transition: none }
+}
