@@ -438,6 +438,7 @@ document.body.insertAdjacentHTML("beforeend","\n  <svg class=\"symbols\" aria-hi
       orbit,
       project: project2,
       focus,
+      crown: star.y,
       flight: flight2,
       energy,
       pull,
@@ -503,19 +504,19 @@ document.body.insertAdjacentHTML("beforeend","\n  <svg class=\"symbols\" aria-hi
       );
     }
     const green = [
-      [0.24, 0.55, 0.37],
-      [0.3, 0.66, 0.43],
-      [0.38, 0.74, 0.49],
-      [0.47, 0.82, 0.58],
-      [0.62, 0.86, 0.62],
-      [0.28, 0.56, 0.4],
-      [0.5, 0.7, 0.46],
-      [0.58, 0.77, 0.52]
+      [0.08, 0.45, 0.32],
+      [0.14, 0.65, 0.43],
+      [0.12, 0.75, 0.5],
+      [0.35, 0.88, 0.52],
+      [0.53, 0.9, 0.58],
+      [0.08, 0.54, 0.48],
+      [0.26, 0.73, 0.38],
+      [0.45, 0.81, 0.32]
     ];
-    const ice2 = [0.78, 0.94, 0.74];
+    const ice2 = [0.77, 1, 0.86];
     const gold2 = [1, 0.72, 0.36];
     const ivory = [1, 0.9, 0.63];
-    const bulbs = [ivory, gold2, gold2, [1, 0.29, 0.22], [1, 0.18, 0.35], [0.33, 0.73, 1], [0.28, 0.88, 0.66], [0.65, 0.44, 1]];
+    const bulbs = [ivory, gold2, gold2, [1, 0.17, 0.085], [1, 0.1, 0.27], [0.18, 0.66, 1], [0.12, 0.99, 0.66], [0.65, 0.35, 1]];
     const pick = (list) => list[Math.floor(random2() * list.length)];
     for (let level = 0; level < 10; level++) {
       const base = 0.105 + 0.18 * level;
@@ -544,8 +545,8 @@ document.body.insertAdjacentHTML("beforeend","\n  <svg class=\"symbols\" aria-hi
               const x = along * Math.cos(angle) - across * Math.sin(angle);
               const z = along * Math.sin(angle) + across * Math.cos(angle);
               const y = stemY + (0.026 + 0.026 * u) * s + (random2() - 0.5) * 0.022;
-              const color = random2() < 0.04 && u > 0.68 ? ice2 : pick(green);
-              point2(x, y, z, color, 1.34 + random2() * 1.54, 0, shade2 * (0.7 + 0.48 * u), level);
+              const color = random2() < 0.092 && u > 0.68 ? ice2 : pick(green);
+              point2(x, y, z, color, 1.48 + random2() * 1.94, 0, shade2 * (0.59 + 0.62 * u), level);
             }
           }
         }
@@ -564,17 +565,39 @@ document.body.insertAdjacentHTML("beforeend","\n  <svg class=\"symbols\" aria-hi
     for (let i = 0; i < 1740; i++) {
       const u = i / 1739;
       const p = wirePosition(u, 9e-3 * Math.sin(u * 1610));
-      point2(...p, random2() < 0.18 ? ivory : [0.88, 0.67, 0.35], 1.1 + random2() * 0.83, 1, 0.59 + random2() * 0.38);
+      point2(...p, random2() < 0.21 ? ivory : [1, 0.6, 0.19], 1.3 + random2() * 0.92, 1, 0.71 + random2() * 0.34);
     }
     for (let i = 0; i < 176; i++) {
       const u = (i + 0.3 * random2()) / 176;
       const p = wirePosition(u, 0);
       const color = pick(bulbs);
       const b = 0.8 + random2() * 0.42;
-      const size = 4.2 + random2() * 4.1;
+      const size = 5.4 + random2() * 5.1;
       point2(...p, color, size, 2, b);
-      if (i % 2 === 0) point2(...p, color, 17 + random2() * 11, 3, 0.38);
-      if (i % 13 === 0) point2(...p, ivory, 13 + random2() * 6, 4, 0.95);
+      if (i % 3 !== 1) point2(...p, color, 20 + random2() * 15, 3, 0.35);
+      if (i % 6 === 0) point2(...p, ivory, 18 + random2() * 11, 4, 0.95);
+    }
+    const enamel = [[1, 0.055, 0.105], [1, 0.59, 0.11], [0.12, 0.76, 1], [1, 0.18, 0.055], [1, 0.77, 0.36]];
+    for (let level = 0; level < 8; level++) {
+      const count = 7 - Math.floor(level * 0.64);
+      const base = 0.105 + 0.18 * level;
+      for (let j = 0; j < count; j++) {
+        const az = level * 2.34 + TAU * (j + 0.28 * random2()) / count;
+        const r = 0.7 * Math.pow(1 - base / 2, 0.88) * (0.89 + 0.12 * random2());
+        const x = r * Math.cos(az), z = r * Math.sin(az), y = base + 0.028 + 0.07 * random2();
+        const size = (0.025 + 0.013 * random2()) * (1 - 0.059 * level);
+        const color = enamel[(j + 2 * level) % enamel.length];
+        for (let k = 0; k < 7; k++) point2(x, y + size * (1 + k * 0.21), z, gold2, 1.5, 1, 0.72);
+        for (let k = 0; k < 40; k++) {
+          const h = k / 20 - 0.975, az2 = k * 2.39996;
+          const dx = Math.sqrt(1 - h * h) * Math.cos(az2), dz = Math.sqrt(1 - h * h) * Math.sin(az2);
+          const glint = h > 0.45 && dx < -0.26 && dz > 0.05;
+          point2(x + size * dx, y + size * h, z + size * dz, glint ? ivory : color, glint ? 2.5 : 1.84, 1, 0.83 + 0.29 * h);
+        }
+        point2(x, y, z, color, 11, 2, 0.68);
+        point2(x, y, z, color, 33, 3, 0.46);
+        point2(x - 0.5 * size, y + 0.5 * size, z, ivory, 14, 4, 0.91);
+      }
     }
     for (let i = 0; i < 220; i++) {
       const u = random2();
@@ -600,14 +623,14 @@ document.body.insertAdjacentHTML("beforeend","\n  <svg class=\"symbols\" aria-hi
         point2(a[0] * (1 - t) + b[0] * t, starY + a[1] * (1 - t) + b[1] * t, 0, ivory, 1.45, 5);
       }
     }
-    point2(0, starY, 0, gold2, 108, 6, 0.3);
-    point2(0, starY, 0, ivory, 44, 8, 0.76);
+    point2(0, starY, 0, gold2, 154, 6, 0.42);
+    point2(0, starY, 0, ivory, 69, 8, 1);
     for (let i = 0; i < 2150; i++) {
       const ring = Math.floor(random2() * 6);
       const a = random2() * TAU;
       const radius = 0.5 + ring * 0.123 + 0.01 * Math.sin(a * 5 + ring) + (random2() - 0.5) * 0.018;
-      const bright = 0.12 + 0.32 * Math.pow(0.5 + 0.5 * Math.sin(a * 3 + ring * 0.5), 2);
-      point2(Math.cos(a) * radius, -0.025, Math.sin(a) * radius, [0.6, 0.78, 0.56], 0.85 + random2() * 1.03, 9, bright);
+      const bright = 0.11 + 0.45 * Math.pow(0.5 + 0.5 * Math.sin(a * 3 + ring * 0.5), 2);
+      point2(Math.cos(a) * radius, -0.025, Math.sin(a) * radius, ring % 2 ? gold2 : [0.33, 0.94, 0.78], 1.05 + random2() * 1.23, 9, bright);
     }
     for (let i = 0; i < 410; i++) {
       point2(random2() * 2 - 1, random2() * 2 - 1, random2(), [0.64 + 0.23 * random2(), 0.74 + 0.16 * random2(), 0.66 + 0.16 * random2()], 0.63 + random2() ** 3 * 1.86, 10, 0.23 + random2() * 0.66);
@@ -730,6 +753,7 @@ uniform vec4 uPulse;
 uniform vec4 uCamera, uPlant; // pivot, pan, relative depth, ground light
 uniform vec2 uBotany;
 uniform vec2 uScene;
+uniform vec4 uGesture; // scene NDC x,y, smoothed pressure, motion enabled
 varying vec3 vColor;
 varying float vKind;
 float perspectiveAt(float depth) {
@@ -742,7 +766,10 @@ void main() {
   vColor = aColor;
   vec2 screen;
   float fixedStar = step(4.5,kind)*(1.-step(8.5,kind));
-  if(kind<8.5 && uScene.y>.5 && uPlant.y<=.001) {
+  if((kind<8.5 && uScene.y>.5 && (uPlant.y<=.001 || (kind>.5 && uLights<=.001))) ||
+      (kind>10.5 && kind<11.5 && uDeer.z<=0.) ||
+      (kind>11.5 && kind<12.5 && uPulse.z>=1.) ||
+      (kind>19.5 && (uBotany.x<=.02 || uBotany.x>=1.))) {
     gl_Position=vec4(2.,2.,0.,1.);
     gl_PointSize=1.;
     return;
@@ -769,6 +796,10 @@ void main() {
       float reach=smoothstep(0.,.32,length(p.xz));
       p.y=mix(p.y,.215+.27*(p.y-.215)-.13*reach,uBotany.y);
       p.xz*=1.+.22*uBotany.y;
+      float glimmer=.5+.5*cos(phase*4.+uClock*2.1-reach*7.);
+      glimmer*=glimmer; glimmer*=glimmer; glimmer*=glimmer;
+      vColor+=vec3(.32,.30,.115)*glimmer;
+      radius*=1.06+.52*glimmer;
     }else{
       vColor*=1.-.28*uBotany.y;
     }
@@ -826,14 +857,31 @@ void main() {
       if(uScene.y>.5){
         if(kind<.5 && uBotany.x<1.){
           if(aBud.x>=0.){
-            float birth=smoothstep(0.,.108,uBotany.x-aBud.x);
-            pos.xz*=birth;
-            pos.y=mix(aBud.y-.17,pos.y,birth);
-            vColor*=smoothstep(.14+.035*phase,.68,birth);
-            // The wave of new needles catches the seed's gold before settling into green.
-            float edge=smoothstep(.22,.67,birth)*(1.-smoothstep(.68,1.,birth));
-            vColor+=vec3(.72,.42,.075)*edge;
-            radius*=.49+.51*birth+.21*edge;
+            float age=uBotany.x-aBud.x;
+            if(age<-.08) {
+              gl_Position=vec4(2.,2.,0.,1.);
+              gl_PointSize=1.;
+              return;
+            }
+            float birth=smoothstep(0.,.108,age);
+            float edge=4.*birth*(1.-birth);
+            vec3 bud=vec3(0.,aBud.y-.17,0.);
+            pos=mix(bud,pos,birth);
+            pos.y+=.047*edge;
+            float glow=smoothstep(.14+.035*phase,.68,birth);
+            // Some needles approach from outside, spiralling around the
+            // leader before becoming part of the branch they belong to.
+            if(phase<1.85 && uGesture.w>.5 && age<.108){
+              float join=smoothstep(-.072,.105,age);
+              float turn=phase*3.40+join*3.55+uClock*.72;
+              float flight=(1.-join)*(.54+.28*aRing.y);
+              pos.xz+=flight*vec2(cos(turn),sin(turn));
+              pos.y+=(1.-join)*(.36*aCloud.x+.12)+.12*edge;
+              glow=max(glow,smoothstep(-.072,-.01,age)*.84);
+              vColor=mix(vec3(1.,.67,.28),vColor,join);
+            }
+            vColor=(vColor+vec3(.9,.46,.065)*edge)*glow;
+            radius*=.83+.17*birth+.29*edge;
           }else{
             vColor*=smoothstep(0.,.11,.44+1.63*uBotany.x-pos.y);
           }
@@ -857,30 +905,59 @@ void main() {
     }
     float nearFace = smoothstep(-.44,.47,view.z);
     if(kind < .5) {
-      float light=.40+.59*nearFace+.16*clamp(.58-view.x,0.,1.);
-      vColor*=light*(.92+.08*sin(phase+uClock*1.9))*(1.-.32*uScatter-.20*uSpiral);
+      float light=.34+.74*nearFace+.16*clamp(.58-view.x,0.,1.);
+      float shimmer=.5+.5*sin(phase*4.+uClock*2.27+7.5*pos.y);
+      float gleam=shimmer*shimmer;
+      gleam*=gleam;
+      gleam*=gleam;
+      float rim=smoothstep(.29,.67,length(pos.xz)+.31*pos.y);
+      float fire=gleam*rim*step(.88,fract(phase*12.));
+      vColor=mix(vColor,vec3(1.,.94,.66),fire*min(1.,vColor.g*2.));
+      vColor*=light*(.78+.22*shimmer+.31*gleam)*(1.-.32*uScatter-.20*uSpiral);
+      radius*=.77+.23*nearFace+.12*gleam+.98*fire;
+      screen.y+=.006*rim*sin(2.1*uClock+6.*pos.x+5.*pos.z)*uGesture.w;
     } else if(kind<8.5){
       float visibility = (kind>4.5) ? .98 : .21+.79*nearFace;
-      vColor*=visibility*(.87+.13*sin(phase+uClock*1.7));
+      float beat=.5+.5*sin(phase+uClock*2.4);
+      vColor*=visibility*(.79+.31*beat);
       if(kind<4.5) {
         float height=clamp((aTree.y-.13)/1.68,0.,1.);
         float wave=smoothstep(0.,.30,uLights-.08-2.02*height);
         vColor*=max(wave*(1.+1.6*(1.-wave)),.55*(uScatter+uSpiral));
+        float chase=.5+.5*cos(14.*height-2.5*uClock);
+        chase*=chase; chase*=chase; chase*=chase;
+        vColor*=1.+.72*chase;
+        if(kind>1.5) radius*=.88+.24*beat+.27*chase;
       } else {
         vColor*=smoothstep(2.40,2.80,uLights);
+        if(kind>5.5) radius*=1.+.12*sin(uClock*2.);
       }
       if(kind>2.5 && kind<4.5 || kind>5.5) {
         vColor*=1.-max(uScatter,uSpiral)*.98;
       }
-    } else { vColor*=(1.-.87*uScatter)*uCamera.w; }
+    } else {
+      float arc=.5+.5*sin(7.*pos.x+5.*pos.z-2.*uClock);
+      vColor*=(1.-.87*uScatter)*uCamera.w*(.54+.86*arc);
+    }
     radius*=perspective;
   }
   if(kind>10.5 && kind<12.5)screen.y+=uScene.x;
+  // Offset the projected needles locally, leaving the original cloud intact.
+  // A shallow vortex lifts them toward a fingertip and releases them smoothly.
+  if(uGesture.z>.004 && (kind<.5 || kind>12.5)) {
+    vec2 d=(screen-uGesture.xy)*uViewport*.5;
+    float near=1.-smoothstep(0.,clamp(uScale*.50,55.,136.),length(d));
+    float amount=near*uGesture.z;
+    vec2 twist=vec2(-d.y,d.x)*.61-d*.36;
+    screen+=amount*(twist+vec2(sin(phase),cos(phase))*8.)*2./uViewport;
+    radius*=1.+.52*amount;
+    vColor=mix(vColor,vec3(1.,.84,.36)*max(vColor.g,vColor.r)*1.42,amount);
+  }
   gl_Position=vec4(screen,0.,1.);
   // Very small viewports have more needles per pixel. Compensate for
   // additive overlap without dimming individual lights and flakes.
   if(kind<.5 || abs(kind-16.)<.5) {
-    float density=clamp(uScale/180.,.34,1.);
+    float density=clamp(uScale/182.,.46,1.);
     vColor*=density*density;
   }
   float relativeSize=clamp(uScale/290.,.68,1.42);
@@ -892,17 +969,19 @@ varying vec3 vColor;
 varying float vKind;
 void main() {
   vec2 p=abs(gl_PointCoord*2.-1.);
-  float r=length(p);
+  float r2=dot(p,p);
   float alpha;
   if (abs(vKind-3.) < .2 || abs(vKind-6.) < .2) {
-    alpha=exp(-4.6*r*r)*(1.-smoothstep(.62,1.,r));
+    alpha=exp2(-7.*r2)*(1.-smoothstep(.4,1.,r2));
   } else if(abs(vKind-4.)<.2 || abs(vKind-8.)<.2) {
     float rays = exp(-22.*min(p.x,p.y)) * pow(max(0.,1.-max(p.x,p.y)),2.);
-    alpha = max(rays,.28*exp(-7.*r));
+    alpha = max(rays,.28*exp(-7.*sqrt(r2)));
   } else if(abs(vKind-2.)<.2){
-    alpha=exp(-2.9*r*r)*(1.-smoothstep(.71,1.,r));
+    alpha=exp2(-5.*r2)*(1.-smoothstep(.50,1.,r2));
+  } else if(vKind<.5) {
+    alpha=1.-smoothstep(.008,.735,r2);
   } else {
-    alpha=1.-smoothstep(.34,1.05,r);
+    alpha=1.-smoothstep(.34,1.05,sqrt(r2));
   }
   vec3 color=vColor*alpha;
   gl_FragColor=vec4(color, max(max(color.r,color.g),color.b));
@@ -910,6 +989,13 @@ void main() {
   function webGLRenderer(canvas2, data) {
     const gl = canvas2.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: "low-power" });
     if (!gl) return null;
+    const count = data.length / STRIDE;
+    const firstKind = (limit) => {
+      for (let i = 0; i < count; i++) if (data[i * STRIDE + 13] >= limit) return i;
+      return count;
+    };
+    const lamps = firstKind(1), ground = firstKind(9), stag = firstKind(11), pulse = firstKind(12);
+    const shoot = firstKind(13), tip = firstKind(20);
     function makeShader(type, source) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
@@ -934,7 +1020,7 @@ void main() {
     const bud = gl.getAttribLocation(program, "aBud");
     gl.enableVertexAttribArray(bud);
     gl.vertexAttribPointer(bud, 2, gl.FLOAT, false, STRIDE * 4, 15 * 4);
-    const uniforms = Object.fromEntries(["Viewport", "Scale", "Angle", "Clock", "Dpr", "Scatter", "Spiral", "Lights", "Growth", "Deer", "BuildFrom", "Pulse", "Camera", "Plant", "Scene", "Botany"].map((k) => [k, gl.getUniformLocation(program, "u" + k)]));
+    const uniforms = Object.fromEntries(["Viewport", "Scale", "Angle", "Clock", "Dpr", "Scatter", "Spiral", "Lights", "Growth", "Deer", "BuildFrom", "Pulse", "Camera", "Plant", "Scene", "Botany", "Gesture"].map((k) => [k, gl.getUniformLocation(program, "u" + k)]));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.clearColor(0, 0, 0, 0);
@@ -958,8 +1044,19 @@ void main() {
         gl.uniform4f(uniforms.Camera, camera.pivot, camera.pan, camera.depth, camera.groundLight);
         gl.uniform4f(uniforms.Plant, sequence.treeSize, sequence.treeAlpha, sequence.sproutSize, sequence.sproutAlpha);
         gl.uniform2f(uniforms.Botany, sequence.treeAge, sequence.leafTurn);
+        gl.uniform4f(uniforms.Gesture, sequence.pointerX, sequence.pointerY, sequence.pressure, sequence.motion);
         gl.uniform2f(uniforms.Scene, sequence.anchor * 2 / h, Number(sequence.story));
-        gl.drawArrays(gl.POINTS, 0, data.length / STRIDE);
+        if (!sequence.story) {
+          gl.drawArrays(gl.POINTS, 0, shoot);
+          return;
+        }
+        const visible = sequence.treeAlpha > 1e-3;
+        if (visible && lights <= 1e-3) gl.drawArrays(gl.POINTS, 0, lamps);
+        const start = visible && lights > 1e-3 ? 0 : ground;
+        gl.drawArrays(gl.POINTS, start, (deerAlpha > 0 ? pulse : stag) - start);
+        if (sequence.pulse < 1) gl.drawArrays(gl.POINTS, pulse, shoot - pulse);
+        if (sequence.sproutAlpha > 1e-3) gl.drawArrays(gl.POINTS, shoot, tip - shoot);
+        if (sequence.treeAge > 0.02 && sequence.treeAge < 1) gl.drawArrays(gl.POINTS, tip, count - tip);
       },
       dispose() {
         gl.deleteBuffer(buffer);
@@ -983,11 +1080,13 @@ void main() {
         const tree = 1 - cloud - ring;
         const retained = sequence.fromCloud + sequence.fromRing;
         const topper = smooth(2.4, 2.8, lights);
-        const density = Math.max(0.34, Math.min(1, scale / 180)) ** 2;
+        const density = Math.max(0.46, Math.min(1, scale / 182)) ** 2;
+        const reach = Math.max(55, Math.min(scale * 0.5, 136));
+        const focusX = w * (0.5 + 0.5 * sequence.pointerX), focusY = h * (0.5 - 0.5 * sequence.pointerY);
         const cs = Math.cos(angle), sn = Math.sin(angle);
         for (let i = 0, idx = 0; i < data.length; i += STRIDE, idx++) {
           const k = data[i + 13], phase = data[i + 14];
-          if (sequence.story && k < 9 && sequence.treeAlpha <= 1e-3) continue;
+          if (sequence.story && k < 9 && (sequence.treeAlpha <= 1e-3 || k > 0 && !lights)) continue;
           if (k === 0 && idx % 3 === 0) continue;
           let x, y, z, alpha = 0.9;
           let size = data[i + 12] * Math.max(0.68, Math.min(1.42, scale / 290));
@@ -1007,9 +1106,9 @@ void main() {
             alpha = sequence.sproutAlpha * 0.86;
             if (k === 19) alpha *= 1 - 0.28 * sequence.leafTurn;
             else {
-              const reach = smooth(0, 0.32, Math.hypot(px, pz));
+              const reach2 = smooth(0, 0.32, Math.hypot(px, pz));
               const unfold = sequence.leafTurn;
-              py = py * (1 - unfold) + (0.215 + 0.27 * (py - 0.215) - 0.13 * reach) * unfold;
+              py = py * (1 - unfold) + (0.215 + 0.27 * (py - 0.215) - 0.13 * reach2) * unfold;
               px *= 1 + 0.22 * unfold;
               pz *= 1 + 0.22 * unfold;
             }
@@ -1025,9 +1124,9 @@ void main() {
           } else if (k === 12) {
             const p = sequence.pulse;
             if (p >= 1) continue;
-            const reach = (0.2 + (0.95 - p * 0.38) * p) * (sequence.radial ? 0.32 : 1.05);
-            x = w * 0.5 + (sequence.pulseX + data[i] * reach) * scale;
-            y = h * 0.5 - (sequence.pulseY + data[i + 1] * reach * (sequence.radial ? 1 : 0.18) + 0.065 * p * data[i + 2]) * scale;
+            const reach2 = (0.2 + (0.95 - p * 0.38) * p) * (sequence.radial ? 0.32 : 1.05);
+            x = w * 0.5 + (sequence.pulseX + data[i] * reach2) * scale;
+            y = h * 0.5 - (sequence.pulseY + data[i + 1] * reach2 * (sequence.radial ? 1 : 0.18) + 0.065 * p * data[i + 2]) * scale;
             alpha = smooth(0, 0.12, p) * (1 - smooth(0.18, 1, p)) * (0.4 + 0.6 * data[i + 2]);
           } else if (k === 11) {
             if (deerAlpha === 0) continue;
@@ -1060,13 +1159,25 @@ void main() {
               if (k === 0 && sequence.treeAge < 1) {
                 const start = data[i + 15];
                 if (start >= 0) {
-                  const birth = smooth(0, 0.108, sequence.treeAge - start);
-                  revealed *= smooth(0.14 + 0.035 * phase, 0.68, birth);
-                  if (revealed <= 1e-3) continue;
+                  const age = sequence.treeAge - start;
+                  if (age < -0.08) continue;
+                  const birth = smooth(0, 0.108, age);
+                  let reveal = smooth(0.14 + 0.035 * phase, 0.68, birth);
                   px *= birth;
                   pz *= birth;
-                  py = (data[i + 16] - 0.17) * (1 - birth) + py * birth;
-                  size *= 0.49 + 0.51 * birth;
+                  py = (data[i + 16] - 0.17) * (1 - birth) + py * birth + 0.188 * birth * (1 - birth);
+                  if (phase < 1.85 && sequence.motion && age < 0.108) {
+                    const join = smooth(-0.072, 0.105, age);
+                    const turn = phase * 3.4 + join * 3.55 + t * 0.72;
+                    const flight2 = (1 - join) * (0.54 + 0.28 * data[i + 7]);
+                    px += flight2 * Math.cos(turn);
+                    pz += flight2 * Math.sin(turn);
+                    py += (1 - join) * (0.36 * data[i + 3] + 0.12) + 0.48 * birth * (1 - birth);
+                    reveal = Math.max(reveal, smooth(-0.072, -0.01, age) * 0.84);
+                  }
+                  revealed *= reveal;
+                  if (revealed <= 1e-3) continue;
+                  size *= 0.83 + 0.17 * birth + 1.16 * birth * (1 - birth);
                 } else revealed *= smooth(0, 0.11, 0.44 + 1.63 * sequence.treeAge - py);
               }
               const kept = smooth(0, 0.1, sequence.treeSize * 1.16 - phase / TAU);
@@ -1087,7 +1198,8 @@ void main() {
             if (k > 0 && k < 5) {
               const lampHeight = Math.max(0, Math.min(1, (data[i + 1] - 0.13) / 1.68));
               const wave = smooth(0, 0.3, lights - 0.08 - 2.02 * lampHeight);
-              alpha *= Math.max(wave * (1 + 1.6 * (1 - wave)), 0.55 * (cloud + ring)) * (0.9 + 0.1 * Math.sin(phase + t * 1.7));
+              alpha *= Math.max(wave * (1 + 1.6 * (1 - wave)), 0.55 * (cloud + ring)) * (0.9 + 0.14 * Math.sin(phase + t * 2.4));
+              if (k >= 2) size *= 1 + 0.28 * Math.max(0, Math.cos(lampHeight * 14 - 2.5 * t)) ** 6;
             }
             if (k >= 5 && k <= 8) alpha *= topper;
             if (ground) alpha *= (1 - 0.87 * cloud) * groundLight;
@@ -1101,11 +1213,20 @@ void main() {
             if (alpha <= 1e-3) continue;
           }
           if (k === 11 || k === 12) y -= sequence.anchor;
-          if (k === 0 || k === 16) alpha *= density;
+          if (k === 0 || k === 16) {
+            alpha *= density;
+            if (sequence.pressure > 4e-3) {
+              const dx = x - focusX, dy = y - focusY;
+              const drag = (1 - smooth(0, reach, Math.hypot(dx, dy))) * sequence.pressure;
+              x += drag * (0.61 * dy - 0.36 * dx + Math.sin(phase) * 8);
+              y -= drag * (0.61 * dx + 0.36 * dy + Math.cos(phase) * 8);
+              size *= 1 + 0.52 * drag;
+            }
+          }
           if (k === 3 || k === 6) {
             ctx.fillStyle = inks[idx];
             for (let j = 3; j >= 1; j--) {
-              ctx.globalAlpha = alpha * (k === 6 ? 0.045 : 0.065);
+              ctx.globalAlpha = alpha * (k === 6 ? 0.08 : 0.15);
               ctx.beginPath();
               ctx.arc(x, y, size * 0.12 * j, 0, TAU);
               ctx.fill();
@@ -1158,8 +1279,13 @@ void main() {
       sproutSize: 0,
       sproutAlpha: 0,
       treeAge: 1,
-      leafTurn: 0
+      leafTurn: 0,
+      pointerX: 0,
+      pointerY: 0,
+      pressure: 0,
+      motion: 1
     };
+    let pointer = null;
     let paused2 = false, needsDraw = true;
     const reduced2 = window.matchMedia("(prefers-reduced-motion: reduce)");
     function sparkle(x, y, radial) {
@@ -1227,6 +1353,13 @@ void main() {
       last = now;
       needsDraw = false;
       const blend = 1 - Math.exp(-dt * (reduced2.matches ? 12 : 2.9));
+      sequence.motion = Number(!reduced2.matches);
+      if (pointer && sequence.motion && sequence.step < 4) {
+        const follow = sequence.pressure < 0.01 ? 1 : 1 - Math.exp(-dt * 19);
+        sequence.pointerX += (pointer.x - sequence.pointerX) * follow;
+        sequence.pointerY += (pointer.y - sequence.pointerY) * follow;
+        sequence.pressure += (1 - sequence.pressure) * (1 - Math.exp(-dt * 10));
+      } else sequence.pressure = sequence.motion ? sequence.pressure * Math.exp(-dt * 6) : 0;
       time2 += dt * (reduced2.matches ? 0.1 : 1);
       angleTarget += dt * (reduced2.matches ? 0 : mode === "spiral" ? 0.22 : 0.105);
       angle += (angleTarget - angle) * (1 - Math.exp(-dt * 9));
@@ -1249,6 +1382,8 @@ void main() {
       const deerY = reduced2.matches ? -0.39 : -0.68 + 0.32 * Math.sin(flight2 * Math.PI) + 0.033 * Math.sin(flight2 * TAU * 2);
       const deerAlpha = mode === "tree" ? Math.min(1, flight2 * 7, (1 - flight2) * 7) : 0;
       const camera = sequence.story ? frameStory(sequence, width, height, zoom2, time2, reduced2.matches) : fixedCamera;
+      camera.turn = angle + camera.orbit;
+      camera.lights = lights;
       sequence.camera = camera;
       const scale = sequence.story ? camera.scale : Math.min(height * 0.415, width * (0.5 - 0.19 * cloud)) * zoom2;
       sequence.anchor = sequence.story ? height * 0.5 - camera.ground + 1.05 * 0.99057 * scale : 0;
@@ -1292,6 +1427,9 @@ void main() {
       render,
       get camera() {
         return sequence.camera;
+      },
+      pointAt(value) {
+        pointer = value;
       },
       storyFocus,
       get zoom() {
@@ -1902,72 +2040,117 @@ void main() {
       pitch: reduced2 ? 0 : -49 * Math.cos(tau2 * 1.49 * u) * flutter
     };
   }
-  function point(ctx, x, y, r, alpha, cross2 = false) {
-    if (alpha < 0.01 || r <= 0) return;
+  function starSprite(rgb) {
+    const image = document.createElement("canvas");
+    image.width = image.height = 64;
+    const ctx = image.getContext("2d");
+    const gradient2 = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient2.addColorStop(0, "#fffef0");
+    gradient2.addColorStop(0.1, "rgba(" + rgb + ",1)");
+    gradient2.addColorStop(0.18, "rgba(" + rgb + ",.65)");
+    gradient2.addColorStop(0.34, "rgba(" + rgb + ",.24)");
+    gradient2.addColorStop(0.6, "rgba(" + rgb + ",.065)");
+    gradient2.addColorStop(1, "rgba(" + rgb + ",0)");
+    ctx.fillStyle = gradient2;
+    ctx.fillRect(0, 0, 64, 64);
+    return { image, ink: "rgb(" + rgb + ")" };
+  }
+  function point(ctx, sprite, x, y, size, alpha, glint = false) {
+    if (alpha < 0.018 || size <= 0) return;
+    if (!glint && size < 2.35 && size * alpha < 1.35) {
+      ctx.fillStyle = sprite.ink;
+      ctx.globalAlpha = clamp(alpha * 1.16);
+      ctx.fillRect(x - size * 0.5, y - size * 0.5, size, size);
+      return;
+    }
+    const r = size * (glint ? 5.2 : 2.7);
     ctx.globalAlpha = clamp(alpha);
-    ctx.fillStyle = cross2 ? "#fffbd7" : "#ffcf72";
-    if (cross2) {
+    ctx.drawImage(sprite.image, x - r, y - r, r * 2, r * 2);
+    if (glint) {
+      const a = r * 0.62;
+      ctx.fillStyle = "#fffbe6";
       ctx.beginPath();
-      ctx.moveTo(x - r, y);
-      ctx.lineTo(x - r * 0.12, y - r * 0.11);
-      ctx.lineTo(x, y - r * 1.32);
-      ctx.lineTo(x + r * 0.12, y - r * 0.11);
-      ctx.lineTo(x + r, y);
-      ctx.lineTo(x + r * 0.12, y + r * 0.11);
-      ctx.lineTo(x, y + r * 1.32);
-      ctx.lineTo(x - r * 0.12, y + r * 0.11);
+      ctx.moveTo(x - a, y);
+      ctx.lineTo(x - a * 0.105, y - a * 0.085);
+      ctx.lineTo(x, y - a * 1.34);
+      ctx.lineTo(x + a * 0.105, y - a * 0.085);
+      ctx.lineTo(x + a, y);
+      ctx.lineTo(x + a * 0.105, y + a * 0.085);
+      ctx.lineTo(x, y + a * 1.34);
+      ctx.lineTo(x - a * 0.105, y + a * 0.085);
       ctx.fill();
-    } else ctx.fillRect(x - r / 2, y - r / 2, r, r);
+    }
   }
   function createDelivery(element, parcelSprites) {
     const letter2 = createLetter(element);
-    const sparks = Array.from({ length: 690 }, (_, i) => ({
-      age: (i + Math.random()) / 690,
+    const gold2 = starSprite("255,179,73"), pearl2 = starSprite("255,232,168"), ice2 = starSprite("140,237,248");
+    const sparks = Array.from({ length: 1200 }, () => ({
+      age: Math.random(),
       phase: Math.random() * tau2,
       drift: Math.random() - 0.5,
       depth: Math.random(),
-      size: 0.45 + 1.8 * Math.random()
+      size: 0.64 + 1.64 * Math.random()
     }));
+    const samples = 92;
+    const pathX = new Float32Array(samples + 1), pathY = new Float32Array(samples + 1);
+    const strands = [
+      { tone: gold2, ink: "#ffc057", length: 2.91, strength: 0.96 },
+      { tone: pearl2, ink: "#fff1b9", length: 2.55, strength: 0.76 },
+      { tone: ice2, ink: "#a6f5ff", length: 2.31, strength: 0.49 }
+    ];
     function tail(ctx, t, w, h) {
-      const visibility = smooth(1.4, 2.3, t) * (1 - smooth(6.55, 8.45, t));
+      const visibility = smooth(1.4, 2.3, t) * (1 - smooth(5.76, 7.94, t));
       if (visibility <= 0) return;
-      const span = Math.min(h * 0.22, w * 0.18);
+      const span = Math.min(h * 0.215, w * 0.2, 208);
+      const scale = Math.min(1.17, Math.max(0.68, span / 160));
+      const count = w < 550 ? 216 : 392;
+      const rider = flight(t, w, h, false);
+      const angle = rider.angle, c = Math.cos(angle), s = Math.sin(angle);
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      const path = [];
-      for (let i = 0; i <= 100; i++) {
-        const u = i / 100;
-        const f = flight(t - u * 2.28, w, h, false);
-        path.push({ x: f.x - 0.32 * f.width, y: f.y + 0.27 * f.width + span * (0.61 * u * u + 0.075 * Math.sin(t * 5 - u * 12)) });
-      }
-      for (let j = 0; j < 4; j++) {
-        const grad = ctx.createLinearGradient(path[100].x, 0, path[0].x, 0);
-        grad.addColorStop(0, "#ffbe5a00");
-        grad.addColorStop(0.67, "#eda357");
-        grad.addColorStop(1, "#ffe8b7");
-        ctx.globalAlpha = visibility * (j === 0 ? 0.085 : 0.43);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = j === 0 ? span * 0.086 : Math.max(0.66, span * 9e-3);
+      for (let j = 0; j < strands.length; j++) {
+        const phase = (t - 1) * tau2 * 1.08 + (j === 0 ? -0.77 : 0.74);
+        const hx = -0.356 - 0.128 * Math.cos(phase + 0.32);
+        const hy = 0.246 - 0.116 * Math.cos(phase + 0.58);
+        const hoofX = rider.x + rider.width * (hx * c - hy * s);
+        const hoofY = rider.y + rider.width * (hx * s + hy * c);
+        const { tone, ink, length, strength } = strands[j];
+        const gain = visibility * strength;
+        for (let i = 0; i <= samples; i++) {
+          const u = i / samples;
+          const f = flight(t - u * length, w, h, false);
+          const link = 1 - smooth(0, 0.27, u);
+          const curl = Math.sin(11 * u + 1.16 * t + 2.09 * j) * (0.022 + 0.23 * u);
+          const flow = 0.1 * Math.sin(6.3 * u - 1.77 * t) + u * (0.46 + 0.27 * u);
+          const x = pathX[i] = f.x - 0.356 * f.width - span * (0.54 * u + 0.46 * u * u) + link * (hoofX - rider.x + 0.356 * rider.width);
+          const y = pathY[i] = f.y + 0.246 * f.width + span * (flow + curl) * (1 - link) + link * (hoofY - rider.y - 0.246 * rider.width);
+          if (x < 0 || x > w) continue;
+          point(ctx, tone, x, y, scale * (6 + u * 9), gain * 0.105 * (1 - u));
+        }
+        const gradient2 = ctx.createLinearGradient(pathX[samples], 0, hoofX, 0);
+        gradient2.addColorStop(0, ink + "00");
+        gradient2.addColorStop(0.65, ink + "ac");
+        gradient2.addColorStop(1, ink);
+        ctx.globalAlpha = gain * 0.56;
+        ctx.strokeStyle = gradient2;
+        ctx.lineWidth = scale * (j === 0 ? 1.05 : 0.74);
         ctx.beginPath();
-        path.forEach(({ x, y }, i) => {
-          const u = i / 100;
-          ctx.lineTo(x, y + span * (u + 0.04) * 0.23 * Math.sin(14 * u + 0.8 * t + j * 2));
-        });
+        for (let i = 0; i <= samples; i++) ctx.lineTo(pathX[i], pathY[i]);
         ctx.stroke();
-      }
-      for (let i = 0; i < sparks.length; i++) {
-        const s = sparks[i], u = s.age;
-        const a = path[Math.floor(100 * u)];
-        const breath = span * (0.055 + u * 0.74) * s.depth;
-        const twinkle = 0.65 + 0.35 * Math.sin(4 * t + s.phase);
-        point(
-          ctx,
-          a.x + breath * Math.sin(s.phase + t),
-          a.y + breath * Math.cos(s.phase + t) + s.drift * span * 0.16,
-          i % 29 === 0 ? 4.8 * twinkle : s.size,
-          visibility * (1 - u) * twinkle,
-          i % 29 === 0
-        );
+        for (let i = 0; i < count; i++) {
+          const p = sparks[i * 3 + j];
+          const u = (p.age + t / length) % 1;
+          const d = u * samples, n = Math.floor(d);
+          const spray = span * (0.024 + u * 0.39) * p.depth * p.depth * (i % 3 === 0 ? 2.4 : 0.87);
+          const x = mix3(pathX[n], pathX[n + 1], d - n) + spray * Math.cos(p.phase + t * 0.68);
+          if (x < 0 || x > w) continue;
+          const y = mix3(pathY[n], pathY[n + 1], d - n) + spray * Math.sin(p.phase + t * 0.68) + span * p.drift * 0.045;
+          const blink = 0.54 + 0.46 * Math.sin(5.7 * t + p.phase + 3 * u);
+          const intensity = gain * (1 - u * u) * (0.32 + 0.74 * blink);
+          const glint = i % 28 === 2;
+          point(ctx, i % 7 ? tone : pearl2, x, y, scale * (glint ? 1.1 + 1.25 * blink : p.size), intensity, glint);
+        }
+        point(ctx, pearl2, hoofX, hoofY, 2.4 * scale, gain, true);
       }
       ctx.restore();
     }
@@ -1985,10 +2168,50 @@ void main() {
       const arc = 4 * u * (1 - u);
       const extent = Math.min(0.165 * h, 0.22 * w);
       const span = Math.min(w * 0.135, Math.max(17, side * Math.min(h * 0.43, w * 0.46)));
-      const x = reduced2 ? endX : mix3(a.x, endX, u) + extent * sign * arc * (0.31 + id % 3 * 0.29);
-      const y = reduced2 ? endY : mix3(a.y, endY, u) - arc * h * (0.244 + 0.038 * (id % 3)) - span * bounce * 0.63;
+      const bendX = extent * sign * (0.31 + id % 3 * 0.29), bendY = -h * (0.244 + 0.038 * (id % 3));
+      const x = reduced2 ? endX : mix3(a.x, endX, u) + arc * bendX;
+      const y = reduced2 ? endY : mix3(a.y, endY, u) + arc * bendY - span * bounce * 0.63;
       const angle = reduced2 ? 0 : sign * (1.7 + 0.44 * (id % 3)) * Math.sin(u * Math.PI) * (1 - u * 0.3) + 0.25 * sign * bounce;
       const size = span * (reduced2 ? 1 : 0.49 + 0.51 * smooth(0, 0.78, u) + arc * 0.26);
+      const lifetime = 0.72;
+      if (!reduced2 && elapsed < duration + lifetime) {
+        const scale = Math.max(0.65, Math.min(1, span / 56));
+        const tone = color === 2 ? ice2 : gold2;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const count = w < 550 ? 82 : 117;
+        for (let i = 0; i < count; i++) {
+          const p = sparks[id * 117 + i];
+          const age = (p.age + elapsed / lifetime) % 1;
+          const at = (elapsed - age * lifetime) / duration;
+          if (at < 0 || at > 1) continue;
+          const curve = 4 * at * (1 - at);
+          const spread = span * (0.022 + 0.54 * age) * (0.23 + p.depth) * (i % 2 ? 0.36 : 1);
+          const across = p.phase + sign * age * 2.4;
+          const px = mix3(a.x, endX, at) + bendX * curve + spread * Math.cos(across);
+          const py = mix3(a.y, endY, at) + bendY * curve + spread * (Math.sin(across) + age * 0.34);
+          const shimmer = 0.68 + 0.32 * Math.sin(7.2 * t + p.phase);
+          point(
+            ctx,
+            i % 4 ? tone : pearl2,
+            px,
+            py,
+            scale * (i % 21 === 0 ? 2.45 : p.size * 1.28),
+            (1 - age * age) * shimmer * 1.16,
+            i % 21 === 0
+          );
+        }
+        if (elapsed < duration) {
+          point(ctx, tone, x, y - size * 0.26, size * 0.44, smooth(0, 0.12, elapsed) * 0.37);
+        } else {
+          const glow2 = 1 - smooth(0.01, 0.43, elapsed - duration);
+          ctx.translate(endX, endY + span * 0.17);
+          ctx.scale(1, 0.22);
+          point(ctx, gold2, 0, 0, span * (0.44 + landing * 0.45), glow2 * 0.88);
+          point(ctx, pearl2, 0, 0, span * 0.34, glow2 * 0.71);
+        }
+        ctx.restore();
+      }
       if (u > 0.7) {
         ctx.save();
         ctx.translate(endX, endY + span * 0.1);
@@ -2008,15 +2231,25 @@ void main() {
       ctx.scale(size, size);
       ctx.drawImage(parcelSprites[color], -1, -1.35, 2, 2);
       ctx.restore();
-      if (reduced2 || elapsed > duration + 0.52) return;
+      if (reduced2 || elapsed < duration || elapsed > duration + 0.72) return;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      for (let j = 0; j < 22; j++) {
-        const s = sparks[id * 22 + j];
-        const alpha = u < 1 ? s.age : 1 - landing;
-        const dx = u < 1 ? s.drift * size : Math.cos(s.phase) * span * landing;
-        const dy = u < 1 ? -size * (1.9 - s.age * 1.65) : -Math.sin(Math.PI * landing) * s.depth * span * 0.6;
-        point(ctx, x + dx, y + dy, s.size * (j % 5 === 0 ? 2 : 1), alpha * 0.91, j % 5 === 0);
+      for (let j = 0; j < 56; j++) {
+        const p = sparks[id * 77 + j];
+        const age = (elapsed - duration - p.age * 0.083) / (0.45 + p.depth * 0.18);
+        if (age < 0 || age > 1) continue;
+        const side2 = j % 2 ? 1 : -1;
+        const dx = side2 * span * (0.38 + 0.31 * p.drift + (0.45 + 0.92 * p.depth) * age);
+        const dy = span * (0.11 + 0.129 * Math.cos(p.phase) - (0.16 + 0.58 * p.age) * 4 * age * (1 - age));
+        point(
+          ctx,
+          j % 6 === 0 ? ice2 : j % 3 ? gold2 : pearl2,
+          endX + dx,
+          endY + dy,
+          j % 13 === 1 ? 2.08 : p.size,
+          smooth(0, 0.07, age) * (1 - age * age),
+          j % 13 === 1
+        );
       }
       ctx.restore();
     }
@@ -2026,20 +2259,130 @@ void main() {
     function shower(ctx, t, w, h) {
       for (let i = 0; i < 8; i++) {
         const start = tosses[i % 4] + 0.055 * (i % 3);
-        const u = (t - start) / (1.46 + 0.31 * (i % 3));
+        const duration = 1.46 + 0.31 * (i % 3);
+        const u = (t - start) / duration;
         if (u <= 0 || u >= 1) continue;
         const a = handAt(start, w, h, false);
         const end = w * (i < 4 ? 0.085 + 0.26 * i : 0.21 + 0.235 * (i - 4));
         const fall = Math.sin(Math.PI * u);
-        const x = mix3(a.x, end, u) - fall * Math.min(w * 0.14, 136) * (i < 4 ? 0.82 : -0.71);
-        const y = mix3(a.y, h * 0.83, u) - fall * h * (0.24 + 0.05 * (i % 3));
+        const swing = Math.min(w * 0.14, 136) * (i < 4 ? 0.82 : -0.71), rise = h * (0.24 + 0.05 * (i % 3));
+        const x = mix3(a.x, end, u) - fall * swing;
+        const y = mix3(a.y, h * 0.83, u) - fall * rise;
         const size = Math.min(h * 0.057, w * 0.052) * (1.15 - 0.72 * u);
         ctx.save();
-        ctx.globalAlpha = smooth(0, 0.12, u) * (1 - smooth(0.68, 1, u));
+        const visibility = smooth(0, 0.12, u) * (1 - smooth(0.68, 1, u));
+        ctx.globalCompositeOperation = "lighter";
+        for (let j = 0; j < 28; j++) {
+          const p = sparks[i * 36 + j];
+          const age = (p.age + (t - start) / 0.46) % 1;
+          const at = u - age * 0.46 / duration;
+          if (at < 0) continue;
+          const arc = Math.sin(Math.PI * at);
+          const px = mix3(a.x, end, at) - arc * swing;
+          const py = mix3(a.y, h * 0.83, at) - arc * rise;
+          point(
+            ctx,
+            j % 3 ? gold2 : pearl2,
+            px + p.drift * size * 0.52,
+            py + Math.sin(p.phase) * size * 0.21,
+            p.size,
+            visibility * (1 - age) * 0.71,
+            j === 1
+          );
+        }
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = visibility;
         ctx.translate(x, y);
         ctx.rotate((i % 2 ? 1 : -1) * u * 5.6);
         ctx.drawImage(parcelSprites[i * 3 % 4], -size, -size, 2 * size, 2 * size);
         ctx.restore();
+      }
+    }
+    function letterDust(ctx, t, time2, w, h, layout, current2) {
+      const { x, y, size } = current2;
+      const scale = Math.max(0.68, Math.min(1, size / 276));
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      if (t < 7.6) {
+        const count = w < 550 ? 170 : 282;
+        const steps = 38;
+        for (let i = 0; i <= steps; i++) {
+          const pos = letterPath(t - 0.83 * i / steps, w, h, layout, false);
+          pathX[i] = pos.x;
+          pathY[i] = pos.y;
+        }
+        for (let i = 0; i < count; i++) {
+          const p = sparks[i + 499];
+          const age = (p.age + t / 0.83) % 1;
+          if (t - age * 0.83 < 4.4) continue;
+          const d = age * steps, n = Math.floor(d);
+          const wave = age * 7.8 + t * 3.9;
+          const side = i % 2 ? 1 : -1;
+          const spread = size * (0.1 + 0.4 * age) * p.depth;
+          const px = mix3(pathX[n], pathX[n + 1], d - n) + side * size * (0.35 - 0.3 * age) + spread * p.drift;
+          const py = mix3(pathY[n], pathY[n + 1], d - n) + side * size * 0.118 * Math.sin(wave) + spread * Math.cos(p.phase + age);
+          const pulse = 0.76 + 0.24 * Math.sin(p.phase + 8 * t);
+          point(
+            ctx,
+            i % 5 ? gold2 : ice2,
+            px,
+            py,
+            scale * (i % 17 === 0 ? 2.43 : p.size * 1.25),
+            (1 - age * age) * pulse * (1 - smooth(6.67, 7.6, t)),
+            i % 17 === 0
+          );
+        }
+      }
+      const unfold = smooth(8.55, 10.6, t);
+      const intensity = smooth(4.49, 6.2, t) * (1 - 0.31 * unfold);
+      for (let i = 0; i < 214; i++) {
+        const p = sparks[i + 90], a = p.phase + 0.09 * time2;
+        const pulse = 0.5 + 0.5 * Math.sin(p.phase * 10 + time2 * (1.9 + p.depth));
+        const reach = 0.49 + 0.36 * p.depth + 0.023 * pulse;
+        const dx = Math.cos(a) * size * reach, dy = Math.sin(a) * size * (0.71 + 0.4 * unfold) * reach;
+        point(
+          ctx,
+          i % 7 === 0 ? ice2 : i % 3 ? gold2 : pearl2,
+          x + dx,
+          y + dy,
+          scale * (i % 16 === 0 ? 1.1 + 1.56 * pulse : p.size),
+          intensity * (1 - 0.71 * p.depth) * pulse,
+          i % 16 === 0
+        );
+      }
+      ctx.restore();
+    }
+    const wax = document.createElement("canvas");
+    wax.width = 600;
+    wax.height = 400;
+    wax.setAttribute("aria-hidden", "true");
+    wax.style.cssText = "z-index:6;pointer-events:none;display:none";
+    element.querySelector(".envelope").append(wax);
+    const dust = wax.getContext("2d");
+    function sealDust(t, reduced2) {
+      if (!dust || reduced2 || t < 6.47 || t >= 8.46) {
+        if (wax.style.display !== "none") wax.style.display = "none";
+        return;
+      }
+      if (wax.style.display !== "block") wax.style.display = "block";
+      dust.clearRect(0, 0, 600, 400);
+      dust.globalCompositeOperation = "lighter";
+      const gather = smooth(6.47, 7.62, t);
+      const pop = smooth(7.6, 7.76, t) * (1 - smooth(7.8, 8.13, t));
+      const glow2 = smooth(6.47, 6.93, t);
+      point(dust, gold2, 300, 237, 50, pop * 0.57);
+      point(dust, pearl2, 300, 237, 7.4, pop * 0.99, true);
+      for (let i = 0; i < 172; i++) {
+        const p = sparks[i + 711];
+        const age = clamp((t - 7.62 - 0.078 * p.age) / 0.75);
+        const angle = p.phase + 2.14 * gather + p.drift * age;
+        const burst = 1 - (1 - age) ** 2;
+        const radius = 53 + 11 * p.drift + (1 - gather) * 94 * p.depth + (48 + 124 * p.depth) * burst;
+        const x = 300 + radius * Math.cos(angle);
+        const y = 237 + radius * Math.sin(angle) * (0.76 + 0.24 * (1 - burst)) - age * 28;
+        const blink = 0.67 + 0.33 * Math.sin(p.phase * 6 + 7 * t);
+        const power = glow2 * (0.2 + 0.39 * gather + 0.42 * pop) * (1 - smooth(0.18, 1, age)) * blink;
+        point(dust, i % 6 ? gold2 : pearl2, x, y, i % 14 === 0 ? 3.5 : p.size * 1.42, power, i % 14 === 0);
       }
     }
     function draw(ctx, story, w, h) {
@@ -2063,29 +2406,8 @@ void main() {
         ctx.restore();
       }
       const letterAt = letterPath(t, w, h, layout, reduced2);
-      if (t >= 4.4) {
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        const intensity = smooth(4.4, 5.6, t);
-        const r = letterAt.size;
-        const { x, y } = letterAt;
-        if (!reduced2) {
-          for (let i = 0; i < 170; i++) {
-            const s = sparks[i], a = s.phase + 0.1 * time2;
-            const pulse = 0.5 + 0.5 * Math.sin(s.phase * 10 + time2 * 2);
-            const reach = 0.36 + 0.51 * s.depth + 0.04 * pulse;
-            const dx = Math.cos(a) * r * reach, dy = Math.sin(a) * r * 0.75 * reach;
-            point(ctx, x + dx, y + dy, i % 10 === 0 ? pulse * 5 : s.size, intensity * (1 - s.depth) * pulse, i % 10 === 0);
-          }
-          if (t < 7.7) for (let i = 0; i < 160; i++) {
-            const s = sparks[i], prior = t - 0.76 * s.age;
-            if (prior < 4.4) continue;
-            const p = letterPath(prior, w, h, layout, false);
-            point(ctx, p.x + s.drift * r * 0.31, p.y + s.drift * r * 0.09, s.size * 1.45, (1 - s.age) * 0.92, i % 11 === 0);
-          }
-        }
-        ctx.restore();
-      }
+      if (!reduced2 && t >= 4.4) letterDust(ctx, t, time2, w, h, layout, letterAt);
+      sealDust(t, reduced2);
       letter2.draw(t, letterAt, reduced2, done);
     }
     return { draw, hide: letter2.hide };
@@ -2491,10 +2813,26 @@ void main() {
             strength * (0.15 + 0.5 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4), 8))
           );
         }
+        if (!reduced2.matches && !story.reduced && ending < 2.46 && (tease > 0 || ending > 0)) {
+          const rise = smooth2(0.24, 1.86, ending);
+          const power = (step === 4 ? 1 : tease) * (1 - smooth2(1.19, 2.46, ending));
+          for (let i = 0; i < motes.length; i++) {
+            const m = motes[i], age = (m.depth + t * 0.41) % 1;
+            const a = age * 5.6 - t * 3.13 + (i % 2 ? Math.PI : 0);
+            const radius = (0.5 + 0.096 * m.offset) * (0.78 + 0.32 * age) + rise * (0.38 + age * 0.4);
+            const px = x + unit * (Math.cos(a) * radius + m.offset * (0.08 + rise * 0.28) - age * rise * 0.49);
+            const py = sourceY - unit * (0.24 + 0.18 * age + 0.16 * Math.sin(a) + rise * (0.12 + 2.72 * age));
+            const pulse = 0.72 + 0.28 * Math.sin(t * 6 + m.phase);
+            const alpha = power * pulse * Math.sin(Math.PI * age) * (0.75 + rise * 0.25);
+            const r = Math.max(2.45, unit * 0.042 * m.width);
+            light(ctx, i % 4 ? gold2 : ivory, px, py, r, alpha);
+            if (i % 17 === 0) cross(ctx, px, py, r * 1.42, alpha);
+          }
+        }
         if (ending > 0) {
           const up2 = smooth2(0, 0.57, ending) * (1 - smooth2(0.69, 1.63, ending));
           light(ctx, gold2, x, sourceY, unit * 1.7, up2 * 0.96);
-          for (let i = 0; i < 62; i++) {
+          if (!reduced2.matches && !story.reduced) for (let i = 0; i < 62; i++) {
             const m = motes[i], age = ending - 0.48 - m.lag * 6;
             if (age <= 0) continue;
             const px = x + unit * (m.offset * (0.75 + m.depth) * age + 0.11 * Math.sin(age * 2 + m.phase));
@@ -2503,7 +2841,7 @@ void main() {
             if (a <= 0 || py > height) continue;
             ctx.save();
             ctx.translate(px, py);
-            ctx.rotate(m.phase + age * (1.7 + m.speed));
+            ctx.rotate(m.phase + age * (1.7 + m.depth));
             ctx.globalAlpha = a * (0.37 + 0.57 * Math.abs(Math.sin(age * 3 + m.spin)));
             ctx.fillStyle = i % 6 === 0 ? "#f6b49e" : "#ffdd91";
             ctx.fillRect(-0.5, -unit * 0.018, Math.max(0.55, unit * 0.013 * Math.abs(Math.cos(age * 2 + i))), Math.max(1.8, unit * 0.041 * m.width));
@@ -3079,6 +3417,8 @@ void main() {
     const drift = snowbank();
     let width, height, fieldTop, fieldHeight;
     let cursor = null;
+    let lure = null;
+    let streamPhase = 0;
     let focus = null;
     let sparks = [];
     let lastDraw = -1;
@@ -3172,22 +3512,66 @@ void main() {
       }
       front.restore();
     }
-    const dust = Array.from({ length: 790 }, () => ({
+    const dust = Array.from({ length: 2100 }, () => ({
       u: random(),
       spin: random() * TAU3,
       spread: random() ** 2,
-      flicker: random() * 4 + 2
+      flicker: random() * 4 + 2,
+      seed: random(),
+      drift: random() - 0.5
     }));
-    function speck(x, y, i, strength, shimmer) {
+    function speck(x, y, i, strength, shimmer, ctx = front, cool = false) {
       if (strength < 0.025 || x < 0 || x > width || y < 0 || y > height) return;
-      const bright = i % 27 === 0;
-      const size = bright ? 1.8 : 0.65 + 0.94 * shimmer;
-      front.globalAlpha = strength;
-      front.fillStyle = i % 9 === 0 ? "#b5f5e4" : i % 4 === 0 ? "#fff4d5" : "#ffbf65";
-      front.fillRect(x, y, size, size);
+      const bright = i % 23 === 0;
+      const size = bright ? 2.18 : 0.8 + 1.12 * shimmer;
+      const color = cool || i % 11 === 0 ? mint2 : gold2;
+      ctx.globalAlpha = Math.min(1, strength);
+      ctx.fillStyle = i % 4 === 0 ? "#fff9df" : color === mint2 ? "#88ffe1" : "#ffbb61";
+      ctx.fillRect(x - size * 0.5, y - size * 0.5, size, size);
       if (bright) {
-        light2(front, gold2, x, y, 12, strength * 0.56);
-        flare(front, x, y, 2 + 4 * shimmer, strength);
+        light2(ctx, color, x, y, 9 + 9 * shimmer, strength * 0.53);
+        flare(ctx, x, y, 2 + 5 * shimmer, strength);
+      } else if (i % 5 === 0) light2(ctx, color, x, y, 3 + 4 * shimmer, strength * 0.41);
+    }
+    function galaxy(x, y, t, energy, opacity) {
+      const radius = Math.min(width * 0.434, fieldHeight * 0.65) * (1 - 0.77 * energy) * opacity;
+      const spin = t * 0.34 + 3.26 * energy;
+      const tilt = -0.34 + 0.08 * Math.sin(0.44 * t);
+      const drift2 = t * 0.046 + energy * 0.64;
+      const n = width < 550 ? 1240 : dust.length;
+      light2(front, mint2, x, y, radius * 0.88, opacity * 0.11, radius * 0.52);
+      for (let arm = 0; arm < 2; arm++) {
+        for (let k = 1; k <= 76; k++) {
+          const u = k / 77, a = spin + arm * Math.PI + 6.4 * (1 - u);
+          const r = radius * u / (1 - 0.22 * u * Math.sin(a));
+          const dx = r * Math.cos(a);
+          light2(
+            front,
+            arm ? gold2 : mint2,
+            x + dx,
+            y + dx * tilt + r * 0.38 * Math.sin(a),
+            radius * (0.067 + 0.15 * u),
+            0.046 * opacity * (1 - u * u)
+          );
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        const p = dust[i], u = (p.u - drift2 % 1 + 1) % 1;
+        const a = spin + i % 2 * Math.PI + (1 - u) * 6.4 + 0.085 * p.drift;
+        const z = Math.sin(a) * u, r = radius * u / (1 - 0.22 * z);
+        const widthFactor = i % 7 === 0 ? 0.65 : 0.21;
+        const scatter = radius * (0.014 + u * widthFactor) * p.spread;
+        let dx = r * Math.cos(a) + scatter * Math.cos(p.spin + t * 0.4);
+        let dy = dx * tilt + r * 0.38 * Math.sin(a) + scatter * Math.sin(p.spin + t * 0.4);
+        if (lure) {
+          const vx = lure.x - x - dx, vy = lure.y - y - dy;
+          const tug = (1 - smooth(0, 15500, vx * vx + vy * vy)) * lure.strength;
+          dx += tug * (vx * 0.62 + vy * 0.55);
+          dy += tug * (vy * 0.62 - vx * 0.55);
+        }
+        const blink = 0.5 + 0.5 * Math.sin(p.spin + t * p.flicker);
+        const power = opacity * (0.39 + 0.6 * blink) * (1 - u ** 5) * (0.83 + 0.24 * z) * smooth(0, fieldTop * 0.92, y + dy);
+        speck(x + dx, y + dy, i, power, blink, front, i % 2 === 0 && p.seed < 0.72);
       }
     }
     function drawStarlight({ step, phase, reveal, camera, reduced: reduced2 }, t) {
@@ -3201,43 +3585,43 @@ void main() {
       const ascending = smooth(0.55, 0.95, fall);
       const brightness = 1 - smooth(0.38, 0.92, pull);
       if (forming > 0) {
-        const radius2 = Math.min(fieldHeight * 0.46, width * 0.41) * (1 - 0.65 * energy) * forming;
-        for (let i = 0; i < dust.length; i++) {
-          const p = dust[i], u = p.u;
-          const a = u * 6.6 + t * 0.34 + energy * 3.14 + i % 3 * TAU3 / 3;
-          const r = radius2 * (0.08 + 0.95 * u) * (0.7 + 0.23 * Math.sin(a * 0.7));
-          const fuzz = radius2 * p.spread * (0.04 + 0.26 * u);
-          const fx = r * Math.cos(a) + fuzz * Math.cos(p.spin);
-          const fy = r * Math.sin(a) * 0.54 - fx * 0.39 + fuzz * Math.sin(p.spin);
-          const blink = 0.5 + 0.5 * Math.sin(t * p.flicker + p.spin);
-          speck(x + fx, y + fy, i, forming * (0.17 + 0.8 * blink) * (1 - u ** 3), blink);
-        }
+        galaxy(x, y, t, energy, forming);
       }
       if (!reduced2 && fall > 0 && fall < 0.74) {
-        for (let i = 0; i < dust.length; i++) {
+        for (let i = 0; i < 1280; i++) {
           const p = dust[i], age = p.u * 0.22;
           const then = fall - age;
           if (then < 0 || then > 0.52) continue;
           const pos = flightPath(smooth(0, 0.52, then));
-          const spread = (5e-3 + 0.095 * p.u) * p.spread;
-          const a = p.spin + t * 2.4;
-          const tail = project2(pos.x + Math.cos(a) * spread, pos.y + Math.sin(a) * spread, pos.z);
-          speck(tail.x, fieldTop + tail.y, i, (1 - p.u) * 0.86, 0.75);
+          const spread = (0.012 + 0.14 * p.u) * p.spread;
+          const a = p.spin + t * 2.4, w = p.u * (0.036 + 0.038 * p.seed);
+          const turn = p.u * 16 + t * 2.6 + i % 3 * TAU3 / 3;
+          const tail = project2(
+            pos.x + Math.cos(a) * spread + w * Math.sin(turn),
+            pos.y + Math.sin(a) * spread,
+            pos.z + w * Math.cos(turn)
+          );
+          const fade = smooth(-fieldTop * 0.66, fieldTop * 0.24, tail.y);
+          speck(tail.x, fieldTop + tail.y, i, (1 - p.u) * 0.86 * fade, 0.75, front, i % 3 === 1);
+          if (i % 11 === 0) light2(front, gold2, tail.x, fieldTop + tail.y, 23, 0.107 * (1 - p.u) * fade);
         }
       }
       if (!reduced2 && fall >= 0.52 && fall < 0.96) {
         const age = (fall - 0.52) / 0.44;
         const radius2 = Math.min(width * 0.5, fieldHeight * 0.57);
-        for (let i = 0; i < 200; i++) {
+        for (let i = 0; i < 540; i++) {
           const p = dust[i];
-          const r = radius2 * age * (1.52 - 0.6 * age) * (0.23 + 0.8 * p.u);
-          const h = radius2 * age * (1 - age) * p.spread;
+          const wave = i % 3 === 0;
+          const r = radius2 * age * (1.73 - 0.6 * age) * (wave ? 0.92 + p.spread * 0.08 : 0.23 + 0.8 * p.u);
+          const h = radius2 * age * (1 - age) * p.spread * (wave ? 0.05 : 1.32);
           speck(
             x + r * Math.cos(p.spin),
             fieldTop + camera.ground + r * 0.15 * Math.sin(p.spin) - h,
             i,
-            (1 - age) ** 1.3,
-            p.u
+            (1 - age) ** 0.86,
+            p.u,
+            front,
+            wave
           );
         }
       }
@@ -3258,6 +3642,77 @@ void main() {
       }
       const radius = unit * ((0.86 + 0.13 * pulse + energy * 0.28) * (1 - ascending * 0.76) + landing * 0.42);
       starburst(x, y, radius, brightness * (1 - 0.28 * ascending), pulse);
+    }
+    let crownedAt = null;
+    function canopy(story, t, target) {
+      const { step, phase, camera, reduced: reduced2, deliveryTime } = story;
+      const { project: project2, lights, crown, pull, scale } = camera;
+      if (lights < 2.4) crownedAt = null;
+      if (!step || reduced2 || step === 1 && phase === "revealing" && story.reveal < 0.75) return;
+      const unfolding = 1 - pull;
+      const seed = step === 1 && phase === "revealing" ? smooth(0.75, 1, story.reveal) : 1;
+      const fade = step === 4 ? 1 - 0.76 * smooth(0, 1.9, deliveryTime) : 1;
+      const n = (width < 560 ? 540 : 870) * (step === 4 ? 0.5 + 0.5 * fade : 1);
+      const glow2 = 0.51 * unfolding + 0.33 + 0.17 * smooth(0, 1, lights);
+      const peak = Math.max(0.03, crown);
+      const wind = 0.19 * t + 0.35 * camera.turn;
+      for (let i = 0; i < n; i++) {
+        const p = dust[i];
+        const u = (p.u + streamPhase + 0.18 * (step === 1 ? story.progress : 1)) % 1;
+        const h = u * peak;
+        const loose = i % 5 === 0;
+        const lane = i % 3 === 1;
+        const a = wind + u * (10.3 + unfolding * 2.9) + (lane ? Math.PI : 0) + p.drift * 0.19;
+        const r = (0.611 + 0.35 * pull) * Math.min(0.84, 0.24 + peak * 0.6) * Math.pow(1 - u, 0.76);
+        const spread = (0.025 + 0.11 * (1 - u)) * (loose ? 2.9 : 1) * p.spread * Math.min(peak * 2, 1);
+        const z = r * Math.sin(a), side = r * Math.cos(a);
+        const v = project2(side + spread * Math.sin(p.spin + t), h + spread * Math.cos(p.spin + t), z);
+        const y = fieldTop + v.y;
+        if (y < fieldTop - 5 || y > fieldTop + fieldHeight) continue;
+        const blink = 0.5 + 0.5 * Math.sin(p.flicker * t + p.spin);
+        const arc = 0.55 + 0.45 * Math.cos(7 * u - t * 1.5);
+        const strength = glow2 * seed * fade * (0.32 + 0.64 * blink) * (0.55 + 0.63 * arc) * smooth(0, 0.08, u) * (1 - smooth(0.91, 1, u));
+        speck(v.x, y, i, strength, blink, z > 0 && step < 4 ? front : back, lane);
+      }
+      if (lights > 0 && lights < 2.28 && target) {
+        const rise = smooth(0, 0.2, lights) * (1 - smooth(1.98, 2.28, lights));
+        const y = fieldTop + target.y;
+        starburst(target.x, y, Math.min(17, scale * 0.07), rise * 0.74, t);
+      }
+      if (lights >= 2.4) {
+        crownedAt ??= t;
+        const age = t - crownedAt;
+        const pos = project2(0, 2.018, 0), y = fieldTop + pos.y;
+        const size = Math.min(1, scale / 238);
+        const shine = smooth(0, 0.48, age) * fade;
+        light2(back, gold2, pos.x, y, 104 * size, shine * (0.39 + 0.07 * Math.sin(t * 2)));
+        if (age < 2.45) {
+          starburst(pos.x, y, 54 * size, Math.sin(Math.PI * smooth(0, 1.18, age)) * 0.68, t);
+          for (let i = 0; i < 480; i++) {
+            const p = dust[i];
+            const u = (age - p.seed * 0.37) / 1.98;
+            if (u < 0 || u > 1) continue;
+            const d = (0.22 + 0.78 * p.u) * (1 - (1 - u) ** 3) * size;
+            const x = pos.x + Math.cos(p.spin) * d * 205;
+            const fy = y + size * 220 * u * u + Math.sin(p.spin) * d * 103;
+            if (fy < fieldTop + 12) continue;
+            speck(x, fy, i, (1 - u) * smooth(0, 0.1, u), p.u);
+          }
+        }
+      }
+      if (pull > 0) {
+        for (let i = 0; i < 175; i++) {
+          const p = dust[i];
+          const u = (p.u + t * (0.065 + 0.14 * p.seed)) % 1;
+          const a = p.spin + wind * 0.72;
+          const r = (0.56 + 0.7 * p.spread) * (1 - 0.39 * u);
+          const v = project2(r * Math.cos(a) + 0.057 * Math.sin(5 * u + p.spin), 1.94 * u, r * Math.sin(a));
+          const amount = Math.sin(Math.PI * u) * pull * fade;
+          const twinkle = 0.5 + 0.5 * Math.cos(t * p.flicker + p.spin);
+          if (i % 5 === 0) light2(back, i % 2 ? gold2 : mint2, v.x, fieldTop + v.y, 5 + 11 * p.u, amount * twinkle * 0.31);
+          speck(v.x, fieldTop + v.y, i, amount * (0.17 + 0.58 * twinkle), twinkle, back, i % 3 === 1);
+        }
+      }
     }
     function snow(t, dt, motion, camera) {
       const wind = Math.cos(t * 0.25) * 8;
@@ -3302,6 +3757,18 @@ void main() {
       const dt = lastDraw < 0 ? 0 : time2 - lastDraw;
       lastDraw = time2;
       const t = reduced2 ? 0 : time2;
+      streamPhase = (streamPhase + dt * (0.055 + 0.095 * (1 - camera.pull))) % 1;
+      if (reduced2) lure = null;
+      else if (cursor) {
+        lure ??= { x: cursor.x, y: cursor.y, strength: 0 };
+        const follow = 1 - Math.exp(-dt * 16);
+        lure.x += (cursor.x - lure.x) * follow;
+        lure.y += (cursor.y - lure.y) * follow;
+        lure.strength += (1 - lure.strength) * follow;
+      } else if (lure) {
+        lure.strength *= Math.exp(-dt * 6);
+        if (lure.strength < 0.01) lure = null;
+      }
       back.clearRect(0, 0, width, height);
       front.clearRect(0, 0, width, height);
       const { backdropX, backdropY, backdropZoom } = camera;
@@ -3332,6 +3799,7 @@ void main() {
         light2(back, mint2, rootX, ground - size * 0.7 * growing, size * 0.75 * growing, 0.08 * groundLight, size * 1.1 * growing);
       }
       if (step < 2 || step === 2 && camera.pull < 1) drawStarlight(story, t);
+      canopy(story, t, target);
       if (reduced2) {
         sparks.length = 0;
         return;
@@ -3341,12 +3809,25 @@ void main() {
         focus.x = target.x;
         focus.y = fieldTop + target.y;
       }
-      const pointer = cursor || { x: width / 2, y: Math.min(ground + 9, fieldTop + fieldHeight * 0.94) };
+      const pointer2 = cursor || { x: width / 2, y: Math.min(ground + 9, fieldTop + fieldHeight * 0.94) };
       const feeding = charging && story.phase === "waiting" && target;
       if (feeding) {
-        for (let i = 0; i < Math.min(4, Math.ceil(dt * 80)); i++) emit(pointer.x, pointer.y, focus);
-        light2(front, gold2, pointer.x, pointer.y, 35, 0.3);
-        flare(front, pointer.x, pointer.y, 8, 0.95);
+        for (let i = 0; i < Math.min(4, Math.ceil(dt * 80)); i++) emit(pointer2.x, pointer2.y, focus);
+        const vx = focus.x - pointer2.x, vy = focus.y - pointer2.y;
+        const distance2 = Math.hypot(vx, vy);
+        if (distance2 > 30) {
+          const reach = Math.min(49, distance2 * 0.138);
+          for (let i = 0; i < 145; i++) {
+            const p = dust[i], u = (p.u + time2 * 1.37) % 1;
+            const bend = Math.sin(u * Math.PI);
+            const side = reach * bend * (Math.sin(u * 8 - time2 * 4 + i % 2 * Math.PI) + p.drift * 0.65);
+            const x = pointer2.x + vx * u + side * vy / distance2;
+            const y = pointer2.y + vy * u - side * vx / distance2;
+            speck(x, y, i, bend * (0.28 + 0.59 * p.seed), p.spread, front, i % 2 === 0);
+          }
+        }
+        light2(front, gold2, pointer2.x, pointer2.y, 35, 0.3);
+        flare(front, pointer2.x, pointer2.y, 8, 0.95);
         light2(front, step === 1 ? mint2 : gold2, focus.x, focus.y, 23, 0.52);
         flare(front, focus.x, focus.y, 5 + 2 * Math.sin(time2 * 8), 0.88);
       }
@@ -3368,7 +3849,11 @@ void main() {
       }
       if (sparks.length) sparks = sparks.filter((spark) => spark.age < spark.life);
     }
-    return { aim, touch, draw, destroy: () => observer.disconnect() };
+    function pointer() {
+      if (!cursor || fieldHeight < 1 || width < 1) return null;
+      return { x: cursor.x * 2 / width - 1, y: 1 - (cursor.y - fieldTop) * 2 / fieldHeight };
+    }
+    return { aim, touch, draw, pointer, destroy: () => observer.disconnect() };
   }
 
   // soft-orbit/standalone.mjs
@@ -4009,6 +4494,7 @@ void main() {
     const story = { ...state, time, zoom: scene.zoom, camera: scene.camera, reduced: reduced.matches };
     const bow2 = gift.draw(story);
     atmosphere.draw(story, state.step < 3 ? scene.storyFocus() : bow2);
+    scene.pointAt(atmosphere.pointer());
     music.update(story);
     if (!current || current.step !== state.step || current.phase !== state.phase || current.progress !== state.progress || current.charging !== state.charging || current.needsRelease !== state.needsRelease || state.phase === "revealing") updatePrompt(state);
     current = state;

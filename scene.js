@@ -42,13 +42,13 @@ function buildParticles() {
       color[0] * brightness, color[1] * brightness, color[2] * brightness, size, kind, random() * TAU, birth, joint)
   }
   const green = [
-    [.24,.55,.37], [.30,.66,.43], [.38,.74,.49], [.47,.82,.58],
-    [.62,.86,.62], [.28,.56,.40], [.50,.70,.46], [.58,.77,.52]
+    [.08,.45,.32], [.14,.65,.43], [.12,.75,.50], [.35,.88,.52],
+    [.53,.90,.58], [.08,.54,.48], [.26,.73,.38], [.45,.81,.32]
   ]
-  const ice = [.78,.94,.74]
+  const ice = [.77,1,.86]
   const gold = [1,.72,.36]
   const ivory = [1,.9,.63]
-  const bulbs = [ivory, gold, gold, [1,.29,.22], [1,.18,.35], [.33,.73,1], [.28,.88,.66], [.65,.44,1]]
+  const bulbs = [ivory, gold, gold, [1,.17,.085], [1,.10,.27], [.18,.66,1], [.12,.99,.66], [.65,.35,1]]
   const pick = list => list[Math.floor(random()*list.length)]
 
   // Small branchlets grow away from a central rib. Varying each bough's
@@ -80,8 +80,8 @@ function buildParticles() {
             const x = along*Math.cos(angle) - across*Math.sin(angle)
             const z = along*Math.sin(angle) + across*Math.cos(angle)
             const y = stemY + (.026 + .026 * u) * s + (random() - .5)*.022
-            const color = random() < .04 && u > .68 ? ice : pick(green)
-            point(x,y,z,color,1.34+random()*1.54,0,shade*(.70+.48*u),level)
+            const color = random() < .092 && u > .68 ? ice : pick(green)
+            point(x,y,z,color,1.48+random()*1.94,0,shade*(.59+.62*u),level)
           }
         }
       }
@@ -102,17 +102,41 @@ function buildParticles() {
   for(let i=0;i<1740;i++){
     const u = i/1739
     const p = wirePosition(u, .009 * Math.sin(u * 1610))
-    point(...p, random()<.18 ? ivory : [.88,.67,.35], 1.1+random()*.83, 1, .59+random()*.38)
+    point(...p, random()<.21 ? ivory : [1,.60,.19], 1.3+random()*.92, 1, .71+random()*.34)
   }
   for(let i=0;i<176;i++){
     const u = (i + .3*random())/176
     const p = wirePosition(u, 0)
     const color = pick(bulbs)
     const b = .8 + random()*.42
-    const size = 4.2 + random()*4.1
+    const size = 5.4 + random()*5.1
     point(...p,color,size,2,b)
-    if (i%2===0) point(...p,color,17+random()*11,3,.38)
-    if (i%13===0) point(...p,ivory,13+random()*6,4,.95)
+    if(i%3!==1) point(...p,color,20+random()*15,3,.35)
+    if (i%6===0) point(...p,ivory,18+random()*11,4,.95)
+  }
+  // Suspended baubles are hollow point shells, so their highlights turn
+  // with the branches and the lights behind them can shine through.
+  const enamel = [[1,.055,.105], [1,.59,.11], [.12,.76,1], [1,.18,.055], [1,.77,.36]]
+  for (let level=0;level<8;level++) {
+    const count = 7 - Math.floor(level*.64)
+    const base = .105 + .18*level
+    for(let j=0;j<count;j++) {
+      const az=level*2.34+TAU*(j+.28*random())/count
+      const r=.70*Math.pow(1-base/2,.88)*(.89+.12*random())
+      const x=r*Math.cos(az), z=r*Math.sin(az), y=base+.028+.07*random()
+      const size=(.025+.013*random())*(1-.059*level)
+      const color=enamel[(j+2*level)%enamel.length]
+      for(let k=0;k<7;k++) point(x,y+size*(1+k*.21),z,gold,1.5,1,.72)
+      for(let k=0;k<40;k++) {
+        const h=k/20-.975, az=k*2.39996
+        const dx=Math.sqrt(1-h*h)*Math.cos(az), dz=Math.sqrt(1-h*h)*Math.sin(az)
+        const glint=h>.45 && dx<-.26 && dz>.05
+        point(x+size*dx,y+size*h,z+size*dz,glint?ivory:color,glint?2.5:1.84,1,.83+.29*h)
+      }
+      point(x,y,z,color,11,2,.68)
+      point(x,y,z,color,33,3,.46)
+      point(x-.5*size,y+.5*size,z,ivory,14,4,.91)
+    }
   }
   for (let i=0; i<220; i++) {
     const u=random()
@@ -140,16 +164,16 @@ function buildParticles() {
       point(a[0]*(1-t)+b[0]*t,starY+a[1]*(1-t)+b[1]*t,0,ivory,1.45,5)
     }
   }
-  point(0,starY,0,gold,108,6,.30)
-  point(0,starY,0,ivory,44,8,.76)
+  point(0,starY,0,gold,154,6,.42)
+  point(0,starY,0,ivory,69,8,1)
 
   // Ground points form interrupted ellipses around the foot of the tree.
   for(let i=0;i<2150;i++){
     const ring=Math.floor(random()*6)
     const a=random()*TAU
     const radius=.5+ring*.123 + .01*Math.sin(a*5+ring) + (random()-.5)*.018
-    const bright=.12+.32*Math.pow(.5+.5*Math.sin(a*3+ring*.5),2)
-    point(Math.cos(a)*radius,-.025,Math.sin(a)*radius,[.60,.78,.56],.85+random()*1.03,9,bright)
+    const bright=.11+.45*Math.pow(.5+.5*Math.sin(a*3+ring*.5),2)
+    point(Math.cos(a)*radius,-.025,Math.sin(a)*radius,ring%2?gold:[.33,.94,.78],1.05+random()*1.23,9,bright)
   }
   for(let i=0;i<410;i++){
     // Normalised coordinates keep snow across the whole viewport at any aspect.
@@ -263,6 +287,7 @@ uniform vec4 uPulse;
 uniform vec4 uCamera, uPlant; // pivot, pan, relative depth, ground light
 uniform vec2 uBotany;
 uniform vec2 uScene;
+uniform vec4 uGesture; // scene NDC x,y, smoothed pressure, motion enabled
 varying vec3 vColor;
 varying float vKind;
 float perspectiveAt(float depth) {
@@ -275,7 +300,10 @@ void main() {
   vColor = aColor;
   vec2 screen;
   float fixedStar = step(4.5,kind)*(1.-step(8.5,kind));
-  if(kind<8.5 && uScene.y>.5 && uPlant.y<=.001) {
+  if((kind<8.5 && uScene.y>.5 && (uPlant.y<=.001 || (kind>.5 && uLights<=.001))) ||
+      (kind>10.5 && kind<11.5 && uDeer.z<=0.) ||
+      (kind>11.5 && kind<12.5 && uPulse.z>=1.) ||
+      (kind>19.5 && (uBotany.x<=.02 || uBotany.x>=1.))) {
     gl_Position=vec4(2.,2.,0.,1.);
     gl_PointSize=1.;
     return;
@@ -302,6 +330,10 @@ void main() {
       float reach=smoothstep(0.,.32,length(p.xz));
       p.y=mix(p.y,.215+.27*(p.y-.215)-.13*reach,uBotany.y);
       p.xz*=1.+.22*uBotany.y;
+      float glimmer=.5+.5*cos(phase*4.+uClock*2.1-reach*7.);
+      glimmer*=glimmer; glimmer*=glimmer; glimmer*=glimmer;
+      vColor+=vec3(.32,.30,.115)*glimmer;
+      radius*=1.06+.52*glimmer;
     }else{
       vColor*=1.-.28*uBotany.y;
     }
@@ -359,14 +391,31 @@ void main() {
       if(uScene.y>.5){
         if(kind<.5 && uBotany.x<1.){
           if(aBud.x>=0.){
-            float birth=smoothstep(0.,.108,uBotany.x-aBud.x);
-            pos.xz*=birth;
-            pos.y=mix(aBud.y-.17,pos.y,birth);
-            vColor*=smoothstep(.14+.035*phase,.68,birth);
-            // The wave of new needles catches the seed's gold before settling into green.
-            float edge=smoothstep(.22,.67,birth)*(1.-smoothstep(.68,1.,birth));
-            vColor+=vec3(.72,.42,.075)*edge;
-            radius*=.49+.51*birth+.21*edge;
+            float age=uBotany.x-aBud.x;
+            if(age<-.08) {
+              gl_Position=vec4(2.,2.,0.,1.);
+              gl_PointSize=1.;
+              return;
+            }
+            float birth=smoothstep(0.,.108,age);
+            float edge=4.*birth*(1.-birth);
+            vec3 bud=vec3(0.,aBud.y-.17,0.);
+            pos=mix(bud,pos,birth);
+            pos.y+=.047*edge;
+            float glow=smoothstep(.14+.035*phase,.68,birth);
+            // Some needles approach from outside, spiralling around the
+            // leader before becoming part of the branch they belong to.
+            if(phase<1.85 && uGesture.w>.5 && age<.108){
+              float join=smoothstep(-.072,.105,age);
+              float turn=phase*3.40+join*3.55+uClock*.72;
+              float flight=(1.-join)*(.54+.28*aRing.y);
+              pos.xz+=flight*vec2(cos(turn),sin(turn));
+              pos.y+=(1.-join)*(.36*aCloud.x+.12)+.12*edge;
+              glow=max(glow,smoothstep(-.072,-.01,age)*.84);
+              vColor=mix(vec3(1.,.67,.28),vColor,join);
+            }
+            vColor=(vColor+vec3(.9,.46,.065)*edge)*glow;
+            radius*=.83+.17*birth+.29*edge;
           }else{
             vColor*=smoothstep(0.,.11,.44+1.63*uBotany.x-pos.y);
           }
@@ -390,30 +439,59 @@ void main() {
     }
     float nearFace = smoothstep(-.44,.47,view.z);
     if(kind < .5) {
-      float light=.40+.59*nearFace+.16*clamp(.58-view.x,0.,1.);
-      vColor*=light*(.92+.08*sin(phase+uClock*1.9))*(1.-.32*uScatter-.20*uSpiral);
+      float light=.34+.74*nearFace+.16*clamp(.58-view.x,0.,1.);
+      float shimmer=.5+.5*sin(phase*4.+uClock*2.27+7.5*pos.y);
+      float gleam=shimmer*shimmer;
+      gleam*=gleam;
+      gleam*=gleam;
+      float rim=smoothstep(.29,.67,length(pos.xz)+.31*pos.y);
+      float fire=gleam*rim*step(.88,fract(phase*12.));
+      vColor=mix(vColor,vec3(1.,.94,.66),fire*min(1.,vColor.g*2.));
+      vColor*=light*(.78+.22*shimmer+.31*gleam)*(1.-.32*uScatter-.20*uSpiral);
+      radius*=.77+.23*nearFace+.12*gleam+.98*fire;
+      screen.y+=.006*rim*sin(2.1*uClock+6.*pos.x+5.*pos.z)*uGesture.w;
     } else if(kind<8.5){
       float visibility = (kind>4.5) ? .98 : .21+.79*nearFace;
-      vColor*=visibility*(.87+.13*sin(phase+uClock*1.7));
+      float beat=.5+.5*sin(phase+uClock*2.4);
+      vColor*=visibility*(.79+.31*beat);
       if(kind<4.5) {
         float height=clamp((aTree.y-.13)/1.68,0.,1.);
         float wave=smoothstep(0.,.30,uLights-.08-2.02*height);
         vColor*=max(wave*(1.+1.6*(1.-wave)),.55*(uScatter+uSpiral));
+        float chase=.5+.5*cos(14.*height-2.5*uClock);
+        chase*=chase; chase*=chase; chase*=chase;
+        vColor*=1.+.72*chase;
+        if(kind>1.5) radius*=.88+.24*beat+.27*chase;
       } else {
         vColor*=smoothstep(2.40,2.80,uLights);
+        if(kind>5.5) radius*=1.+.12*sin(uClock*2.);
       }
       if(kind>2.5 && kind<4.5 || kind>5.5) {
         vColor*=1.-max(uScatter,uSpiral)*.98;
       }
-    } else { vColor*=(1.-.87*uScatter)*uCamera.w; }
+    } else {
+      float arc=.5+.5*sin(7.*pos.x+5.*pos.z-2.*uClock);
+      vColor*=(1.-.87*uScatter)*uCamera.w*(.54+.86*arc);
+    }
     radius*=perspective;
   }
   if(kind>10.5 && kind<12.5)screen.y+=uScene.x;
+  // Offset the projected needles locally, leaving the original cloud intact.
+  // A shallow vortex lifts them toward a fingertip and releases them smoothly.
+  if(uGesture.z>.004 && (kind<.5 || kind>12.5)) {
+    vec2 d=(screen-uGesture.xy)*uViewport*.5;
+    float near=1.-smoothstep(0.,clamp(uScale*.50,55.,136.),length(d));
+    float amount=near*uGesture.z;
+    vec2 twist=vec2(-d.y,d.x)*.61-d*.36;
+    screen+=amount*(twist+vec2(sin(phase),cos(phase))*8.)*2./uViewport;
+    radius*=1.+.52*amount;
+    vColor=mix(vColor,vec3(1.,.84,.36)*max(vColor.g,vColor.r)*1.42,amount);
+  }
   gl_Position=vec4(screen,0.,1.);
   // Very small viewports have more needles per pixel. Compensate for
   // additive overlap without dimming individual lights and flakes.
   if(kind<.5 || abs(kind-16.)<.5) {
-    float density=clamp(uScale/180.,.34,1.);
+    float density=clamp(uScale/182.,.46,1.);
     vColor*=density*density;
   }
   float relativeSize=clamp(uScale/290.,.68,1.42);
@@ -426,17 +504,19 @@ varying vec3 vColor;
 varying float vKind;
 void main() {
   vec2 p=abs(gl_PointCoord*2.-1.);
-  float r=length(p);
+  float r2=dot(p,p);
   float alpha;
   if (abs(vKind-3.) < .2 || abs(vKind-6.) < .2) {
-    alpha=exp(-4.6*r*r)*(1.-smoothstep(.62,1.,r));
+    alpha=exp2(-7.*r2)*(1.-smoothstep(.4,1.,r2));
   } else if(abs(vKind-4.)<.2 || abs(vKind-8.)<.2) {
     float rays = exp(-22.*min(p.x,p.y)) * pow(max(0.,1.-max(p.x,p.y)),2.);
-    alpha = max(rays,.28*exp(-7.*r));
+    alpha = max(rays,.28*exp(-7.*sqrt(r2)));
   } else if(abs(vKind-2.)<.2){
-    alpha=exp(-2.9*r*r)*(1.-smoothstep(.71,1.,r));
+    alpha=exp2(-5.*r2)*(1.-smoothstep(.50,1.,r2));
+  } else if(vKind<.5) {
+    alpha=1.-smoothstep(.008,.735,r2);
   } else {
-    alpha=1.-smoothstep(.34,1.05,r);
+    alpha=1.-smoothstep(.34,1.05,sqrt(r2));
   }
   vec3 color=vColor*alpha;
   gl_FragColor=vec4(color, max(max(color.r,color.g),color.b));
@@ -445,6 +525,15 @@ void main() {
 function webGLRenderer(canvas, data) {
   const gl=canvas.getContext('webgl',{alpha:true, premultipliedAlpha:true, antialias:false, depth:false, powerPreference:'low-power'})
   if(!gl) return null
+  // The static cloud is grouped at creation, so hidden chapters cost
+  // neither a vertex shader invocation nor a second particle buffer.
+  const count=data.length/STRIDE
+  const firstKind=limit=>{
+    for(let i=0;i<count;i++) if(data[i*STRIDE+13]>=limit)return i
+    return count
+  }
+  const lamps=firstKind(1),ground=firstKind(9),stag=firstKind(11),pulse=firstKind(12)
+  const shoot=firstKind(13),tip=firstKind(20)
   function makeShader(type,source){
     const shader=gl.createShader(type)
     gl.shaderSource(shader,source)
@@ -469,7 +558,7 @@ function webGLRenderer(canvas, data) {
   const bud=gl.getAttribLocation(program,'aBud')
   gl.enableVertexAttribArray(bud)
   gl.vertexAttribPointer(bud,2,gl.FLOAT,false,STRIDE*4,15*4)
-  const uniforms=Object.fromEntries(['Viewport','Scale','Angle','Clock','Dpr','Scatter','Spiral','Lights','Growth','Deer','BuildFrom','Pulse','Camera','Plant','Scene','Botany'].map(k=>[k,gl.getUniformLocation(program,'u'+k)]))
+  const uniforms=Object.fromEntries(['Viewport','Scale','Angle','Clock','Dpr','Scatter','Spiral','Lights','Growth','Deer','BuildFrom','Pulse','Camera','Plant','Scene','Botany','Gesture'].map(k=>[k,gl.getUniformLocation(program,'u'+k)]))
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE,gl.ONE)
   gl.clearColor(0,0,0,0)
@@ -493,8 +582,19 @@ function webGLRenderer(canvas, data) {
       gl.uniform4f(uniforms.Camera,camera.pivot,camera.pan,camera.depth,camera.groundLight)
       gl.uniform4f(uniforms.Plant,sequence.treeSize,sequence.treeAlpha,sequence.sproutSize,sequence.sproutAlpha)
       gl.uniform2f(uniforms.Botany,sequence.treeAge,sequence.leafTurn)
+      gl.uniform4f(uniforms.Gesture,sequence.pointerX,sequence.pointerY,sequence.pressure,sequence.motion)
       gl.uniform2f(uniforms.Scene,sequence.anchor*2/h,Number(sequence.story))
-      gl.drawArrays(gl.POINTS,0,data.length/STRIDE)
+      if(!sequence.story) {
+        gl.drawArrays(gl.POINTS,0,shoot)
+        return
+      }
+      const visible=sequence.treeAlpha>.001
+      if(visible && lights<=.001)gl.drawArrays(gl.POINTS,0,lamps)
+      const start=visible && lights>.001 ? 0 : ground
+      gl.drawArrays(gl.POINTS,start,(deerAlpha>0?pulse:stag)-start)
+      if(sequence.pulse<1)gl.drawArrays(gl.POINTS,pulse,shoot-pulse)
+      if(sequence.sproutAlpha>.001)gl.drawArrays(gl.POINTS,shoot,tip-shoot)
+      if(sequence.treeAge>.02 && sequence.treeAge<1)gl.drawArrays(gl.POINTS,tip,count-tip)
     },
     dispose() {
       gl.deleteBuffer(buffer)
@@ -520,11 +620,13 @@ function canvasRenderer(canvas,data) {
       const tree=1-cloud-ring
       const retained=sequence.fromCloud+sequence.fromRing
       const topper=smooth(2.40,2.80,lights)
-      const density=Math.max(.34,Math.min(1,scale/180))**2
+      const density=Math.max(.46,Math.min(1,scale/182))**2
+      const reach=Math.max(55,Math.min(scale*.50,136))
+      const focusX=w*(.5+.5*sequence.pointerX), focusY=h*(.5-.5*sequence.pointerY)
       const cs=Math.cos(angle),sn=Math.sin(angle)
       for(let i=0,idx=0;i<data.length;i+=STRIDE,idx++) {
         const k=data[i+13],phase=data[i+14]
-        if(sequence.story && k<9 && sequence.treeAlpha<=.001)continue
+        if(sequence.story && k<9 && (sequence.treeAlpha<=.001 || (k>0 && !lights)))continue
         if(k===0 && idx%3===0)continue
         let x,y,z,alpha=.9
         let size=data[i+12]*Math.max(.68,Math.min(1.42,scale/290))
@@ -596,13 +698,25 @@ function canvasRenderer(canvas,data) {
             if(k===0 && sequence.treeAge<1){
               const start=data[i+15]
               if(start>=0){
-                const birth=smooth(0,.108,sequence.treeAge-start)
-                revealed*=smooth(.14+.035*phase,.68,birth)
-                if(revealed<=.001)continue
+                const age=sequence.treeAge-start
+                if(age<-.08)continue
+                const birth=smooth(0,.108,age)
+                let reveal=smooth(.14+.035*phase,.68,birth)
                 px*=birth
                 pz*=birth
-                py=(data[i+16]-.17)*(1-birth)+py*birth
-                size*=.49+.51*birth
+                py=(data[i+16]-.17)*(1-birth)+py*birth+.188*birth*(1-birth)
+                if(phase<1.85 && sequence.motion && age<.108){
+                  const join=smooth(-.072,.105,age)
+                  const turn=phase*3.40+join*3.55+t*.72
+                  const flight=(1-join)*(.54+.28*data[i+7])
+                  px+=flight*Math.cos(turn)
+                  pz+=flight*Math.sin(turn)
+                  py+=(1-join)*(.36*data[i+3]+.12)+.48*birth*(1-birth)
+                  reveal=Math.max(reveal,smooth(-.072,-.01,age)*.84)
+                }
+                revealed*=reveal
+                if(revealed<=.001)continue
+                size*=.83+.17*birth+1.16*birth*(1-birth)
               }else revealed*=smooth(0,.11,.44+1.63*sequence.treeAge-py)
             }
             const kept=smooth(0,.10,sequence.treeSize*1.16-phase/TAU)
@@ -623,7 +737,8 @@ function canvasRenderer(canvas,data) {
           if(k>0 && k<5){
             const lampHeight=Math.max(0,Math.min(1,(data[i+1]-.13)/1.68))
             const wave=smooth(0,.30,lights-.08-2.02*lampHeight)
-            alpha*=Math.max(wave*(1+1.6*(1-wave)),.55*(cloud+ring))*(.9+.1*Math.sin(phase+t*1.7))
+            alpha*=Math.max(wave*(1+1.6*(1-wave)),.55*(cloud+ring))*(.9+.14*Math.sin(phase+t*2.4))
+            if(k>=2)size*=1+.28*Math.max(0,Math.cos(lampHeight*14-2.5*t))**6
           }
           if(k>=5 && k<=8)alpha*=topper
           if(ground)alpha*=(1-.87*cloud)*groundLight
@@ -637,12 +752,21 @@ function canvasRenderer(canvas,data) {
           if(alpha<=.001)continue
         }
         if(k===11 || k===12)y-=sequence.anchor
-        if(k===0 || k===16)alpha*=density
+        if(k===0 || k===16){
+          alpha*=density
+          if(sequence.pressure>.004){
+            const dx=x-focusX,dy=y-focusY
+            const drag=(1-smooth(0,reach,Math.hypot(dx,dy)))*sequence.pressure
+            x+=drag*(.61*dy-.36*dx+Math.sin(phase)*8)
+            y-=drag*(.61*dx+.36*dy+Math.cos(phase)*8)
+            size*=1+.52*drag
+          }
+        }
         if(k===3 || k===6) {
           // Low-cost luminous haloes on the CPU path.
           ctx.fillStyle=inks[idx]
           for(let j=3;j>=1;j--){
-            ctx.globalAlpha=alpha*(k===6?.045:.065)
+            ctx.globalAlpha=alpha*(k===6?.08:.15)
             ctx.beginPath();ctx.arc(x,y,size*.12*j,0,TAU);ctx.fill()
           }
         } else if(k===4 || k===8) {
@@ -678,8 +802,10 @@ export function createScene(canvas, options = {}) {
   const sequence={
     fromCloud:0,fromRing:0,pulseX:0,pulseY:0,pulse:1,radial:0,
     story:false,step:0,anchor:0,charge:0,reveal:1,camera:fixedCamera,
-    treeSize:1,treeAlpha:1,sproutSize:0,sproutAlpha:0,treeAge:1,leafTurn:0
+    treeSize:1,treeAlpha:1,sproutSize:0,sproutAlpha:0,treeAge:1,leafTurn:0,
+    pointerX:0,pointerY:0,pressure:0,motion:1
   }
+  let pointer=null
   let paused=false, needsDraw=true
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
   function sparkle(x,y,radial){
@@ -745,6 +871,13 @@ export function createScene(canvas, options = {}) {
     last=now
     needsDraw=false
     const blend = 1-Math.exp(-dt*(reduced.matches?12:2.9))
+    sequence.motion=Number(!reduced.matches)
+    if(pointer && sequence.motion && sequence.step<4) {
+      const follow=sequence.pressure<.01 ? 1 : 1-Math.exp(-dt*19)
+      sequence.pointerX+=(pointer.x-sequence.pointerX)*follow
+      sequence.pointerY+=(pointer.y-sequence.pointerY)*follow
+      sequence.pressure+=(1-sequence.pressure)*(1-Math.exp(-dt*10))
+    }else sequence.pressure=sequence.motion ? sequence.pressure*Math.exp(-dt*6) : 0
     time+=dt*(reduced.matches?.1:1)
     angleTarget+=dt*(reduced.matches?0:mode==='spiral'?.22:.105)
     angle+=(angleTarget-angle)*(1-Math.exp(-dt*9))
@@ -767,6 +900,8 @@ export function createScene(canvas, options = {}) {
     const deerY = reduced.matches ? -.39 : -.68+.32*Math.sin(flight*Math.PI)+.033*Math.sin(flight*TAU*2)
     const deerAlpha = mode==='tree' ? Math.min(1, flight*7, (1-flight)*7) : 0
     const camera=sequence.story?frameStory(sequence,width,height,zoom,time,reduced.matches):fixedCamera
+    camera.turn=angle+camera.orbit
+    camera.lights=lights
     sequence.camera=camera
     const scale=sequence.story?camera.scale:Math.min(height*.415,width*(.5-.19*cloud))*zoom
     sequence.anchor=sequence.story?height*.5-camera.ground+1.05*.99057*scale:0
@@ -799,6 +934,7 @@ export function createScene(canvas, options = {}) {
     setStory,
     render,
     get camera(){return sequence.camera},
+    pointAt(value){pointer=value},
     storyFocus,
     get zoom(){return zoom},
     setPaused(value){

@@ -305,17 +305,35 @@ export function createGift(canvas, letter) {
           Math.max(2,unit*.065),strength*(.15+.50*Math.pow(.5+.5*Math.sin(t*2.4),8)));
       }
 
+      // Gather around the bow as the hand opens. The two strands lift
+      // out of the box when the lid clears, then disperse into the night.
+      if(!reduced.matches && !story.reduced && ending<2.46 && (tease>0 || ending>0)){
+        const rise=smooth(.24,1.86,ending);
+        const power=(step===4?1:tease)*(1-smooth(1.19,2.46,ending));
+        for(let i=0;i<motes.length;i++){
+          const m=motes[i], age=(m.depth+t*.41)%1;
+          const a=age*5.6-t*3.13+(i%2?Math.PI:0);
+          const radius=(.50+.096*m.offset)*(.78+.32*age)+rise*(.38+age*.40);
+          const px=x+unit*(Math.cos(a)*radius+m.offset*(.08+rise*.28)-age*rise*.49);
+          const py=sourceY-unit*(.24+.18*age+.16*Math.sin(a)+rise*(.12+2.72*age));
+          const pulse=.72+.28*Math.sin(t*6+m.phase);
+          const alpha=power*pulse*Math.sin(Math.PI*age)*(.75+rise*.25);
+          const r=Math.max(2.45,unit*.042*m.width);
+          light(ctx,i%4?gold:ivory,px,py,r,alpha);
+          if(i%17===0)cross(ctx,px,py,r*1.42,alpha);
+        }
+      }
       if(ending>0){
         const up=smooth(0,.57,ending)*(1-smooth(.69,1.63,ending));
         light(ctx,gold,x,sourceY,unit*1.7,up*.96);
-        for(let i=0;i<62;i++){
+        if(!reduced.matches && !story.reduced)for(let i=0;i<62;i++){
           const m=motes[i],age=ending-.48-m.lag*6;
           if(age<=0)continue;
           const px=x+unit*(m.offset*(.75+m.depth)*age+.11*Math.sin(age*2+m.phase));
           const py=sourceY+unit*(-(2.05+m.depth*1.05)*age+.87*age*age);
           const a=smooth(0,.18,age)*(1-smooth(2.2,3.95,age));
           if(a<=0||py>height)continue;
-          ctx.save();ctx.translate(px,py);ctx.rotate(m.phase+age*(1.7+m.speed));
+          ctx.save();ctx.translate(px,py);ctx.rotate(m.phase+age*(1.7+m.depth));
           ctx.globalAlpha=a*(.37+.57*Math.abs(Math.sin(age*3+m.spin)));
           ctx.fillStyle=i%6===0?'#f6b49e':'#ffdd91';
           ctx.fillRect(-.5,-unit*.018,Math.max(.55,unit*.013*Math.abs(Math.cos(age*2+i))),Math.max(1.8,unit*.041*m.width));ctx.restore();

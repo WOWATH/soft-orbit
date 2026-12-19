@@ -93,6 +93,8 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
   const drift = snowbank();
   let width, height, fieldTop, fieldHeight;
   let cursor = null;
+  let lure = null;
+  let streamPhase = 0;
   let focus = null;
   let sparks = [];
   let lastDraw = -1;
@@ -177,19 +179,60 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
     front.restore();
   }
 
-  const dust = Array.from({length: 790}, () => ({
-    u: random(), spin: random() * TAU, spread: random() ** 2, flicker: random() * 4 + 2
+  const dust = Array.from({length: 2100}, () => ({
+    u: random(), spin: random() * TAU, spread: random() ** 2, flicker: random() * 4 + 2,
+    seed: random(), drift: random() - .5
   }));
-  function speck(x, y, i, strength, shimmer) {
+  function speck(x, y, i, strength, shimmer, ctx = front, cool = false) {
     if (strength < .025 || x < 0 || x > width || y < 0 || y > height) return;
-    const bright = i % 27 === 0;
-    const size = bright ? 1.8 : .65 + .94 * shimmer;
-    front.globalAlpha = strength;
-    front.fillStyle = i % 9 === 0 ? '#b5f5e4' : i % 4 === 0 ? '#fff4d5' : '#ffbf65';
-    front.fillRect(x, y, size, size);
+    const bright = i % 23 === 0;
+    const size = bright ? 2.18 : .8 + 1.12 * shimmer;
+    const color = cool || i%11===0 ? mint : gold;
+    ctx.globalAlpha = Math.min(1,strength);
+    ctx.fillStyle = i%4===0 ? '#fff9df' : color===mint ? '#88ffe1' : '#ffbb61';
+    ctx.fillRect(x - size*.5, y - size*.5, size, size);
     if (bright) {
-      light(front, gold, x, y, 12, strength * .56);
-      flare(front, x, y, 2 + 4 * shimmer, strength);
+      light(ctx, color, x, y, 9 + 9 * shimmer, strength * .53);
+      flare(ctx, x, y, 2 + 5 * shimmer, strength);
+    } else if (i%5===0) light(ctx, color, x, y, 3 + 4 * shimmer, strength*.41);
+  }
+
+  // Two winding streams feed a single point. Tilt the plane of their orbits
+  // towards the viewer and use the depth for both parallax and brightness.
+  function galaxy(x, y, t, energy, opacity) {
+    const radius = Math.min(width*.434,fieldHeight*.65)*(1-.77*energy)*opacity;
+    const spin = t*.34 + 3.26*energy;
+    const tilt = -.34 + .08*Math.sin(.44*t);
+    const drift = t*.046 + energy*.64;
+    const n = width < 550 ? 1240 : dust.length;
+    light(front,mint,x,y,radius*.88,opacity*.11,radius*.52);
+    // Put the faint, elliptic glow on the very same curves as the grains.
+    for (let arm=0;arm<2;arm++) {
+      for(let k=1;k<=76;k++){
+        const u=k/77, a=spin+arm*Math.PI+6.4*(1-u);
+        const r=radius*u/(1-.22*u*Math.sin(a));
+        const dx=r*Math.cos(a);
+        light(front,arm?gold:mint,x+dx,y+dx*tilt+r*.38*Math.sin(a),
+          radius*(.067+.15*u), .046*opacity*(1-u*u));
+      }
+    }
+    for (let i=0;i<n;i++) {
+      const p=dust[i], u=(p.u-drift%1+1)%1;
+      const a=spin+(i%2)*Math.PI+(1-u)*6.4+.085*p.drift;
+      const z=Math.sin(a)*u, r=radius*u/(1-.22*z);
+      const widthFactor=i%7===0 ? .65 : .21;
+      const scatter=radius*(.014+u*widthFactor)*p.spread;
+      let dx=r*Math.cos(a)+scatter*Math.cos(p.spin+t*.4);
+      let dy=dx*tilt + r*.38*Math.sin(a)+scatter*Math.sin(p.spin+t*.4);
+      if (lure) {
+        const vx=lure.x-x-dx, vy=lure.y-y-dy;
+        const tug=(1-smooth(0,15500,vx*vx+vy*vy))*lure.strength;
+        dx+=tug*(vx*.62+vy*.55);
+        dy+=tug*(vy*.62-vx*.55);
+      }
+      const blink=.5+.5*Math.sin(p.spin+t*p.flicker);
+      const power=opacity*(.39+.6*blink)*(1-u**5)*(.83+.24*z)*smooth(0,fieldTop*.92,y+dy);
+      speck(x+dx,y+dy,i,power,blink,front,i%2===0 && p.seed<.72);
     }
   }
 
@@ -205,42 +248,36 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
     const brightness = 1 - smooth(.38, .92, pull);
 
     if (forming > 0) {
-      const radius = Math.min(fieldHeight * .46, width * .41) * (1 - .65 * energy) * forming;
-      // Narrow 3D filaments wind into the pinpoint as a hand closes.
-      for (let i = 0; i < dust.length; i++) {
-        const p = dust[i], u = p.u;
-        const a = u * 6.6 + t * .34 + energy * 3.14 + (i % 3) * TAU / 3;
-        const r = radius * (.08 + .95 * u) * (.7 + .23 * Math.sin(a * .7));
-        const fuzz = radius * p.spread * (.04 + .26 * u);
-        const fx = r * Math.cos(a) + fuzz * Math.cos(p.spin);
-        const fy = r * Math.sin(a) * .54 - fx * .39 + fuzz * Math.sin(p.spin);
-        const blink = .5 + .5 * Math.sin(t * p.flicker + p.spin);
-        speck(x + fx, y + fy, i, forming * (.17 + .80 * blink) * (1 - u ** 3), blink);
-      }
+      galaxy(x,y,t,energy,forming);
     }
     if (!reduced && fall > 0 && fall < .74) {
       // Reproject the past orbit through the live camera rather than tracing
       // the star in screen coordinates, since the camera follows it down.
-      for (let i = 0; i < dust.length; i++) {
+      for (let i = 0; i < 1280; i++) {
         const p = dust[i], age = p.u * .22;
         const then = fall - age;
         if (then < 0 || then > .52) continue;
         const pos = flightPath(smooth(0, .52, then));
-        const spread = (.005 + .095 * p.u) * p.spread;
-        const a = p.spin + t * 2.4;
-        const tail = project(pos.x + Math.cos(a) * spread, pos.y + Math.sin(a) * spread, pos.z);
-        speck(tail.x, fieldTop + tail.y, i, (1 - p.u) * .86, .75);
+        const spread = (.012 + .14 * p.u) * p.spread;
+        const a = p.spin + t * 2.4, w = p.u * (.036+.038*p.seed);
+        const turn = p.u*16 + t*2.6 + (i%3)*TAU/3;
+        const tail = project(pos.x + Math.cos(a) * spread + w*Math.sin(turn),
+          pos.y + Math.sin(a) * spread, pos.z + w*Math.cos(turn));
+        const fade=smooth(-fieldTop*.66,fieldTop*.24,tail.y);
+        speck(tail.x, fieldTop + tail.y, i, (1 - p.u) * .86*fade, .75, front, i%3===1);
+        if (i%11===0) light(front,gold,tail.x,fieldTop+tail.y,23,.107*(1-p.u)*fade);
       }
     }
     if (!reduced && fall >= .52 && fall < .96) {
       const age = (fall - .52) / .44;
       const radius = Math.min(width * .5, fieldHeight * .57);
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0; i < 540; i++) {
         const p = dust[i];
-        const r = radius * age * (1.52 - .6 * age) * (.23 + .8 * p.u);
-        const h = radius * age * (1 - age) * p.spread;
+        const wave = i%3===0;
+        const r = radius * age * (1.73 - .6 * age) * (wave ? .92+p.spread*.08 : .23 + .8 * p.u);
+        const h = radius * age * (1 - age) * p.spread * (wave ? .05 : 1.32);
         speck(x + r * Math.cos(p.spin), fieldTop + camera.ground + r * .15 * Math.sin(p.spin) - h,
-          i, (1 - age) ** 1.3, p.u);
+          i, (1 - age) ** .86, p.u, front, wave);
       }
     }
     if (ascending && brightness) {
@@ -255,6 +292,81 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
     }
     const radius = unit * ((.86 + .13 * pulse + energy * .28) * (1 - ascending * .76) + landing * .42);
     starburst(x, y, radius, brightness * (1 - .28 * ascending), pulse);
+  }
+
+  let crownedAt = null;
+  function canopy(story, t, target) {
+    const {step, phase, camera, reduced, deliveryTime} = story;
+    const {project, lights, crown, pull, scale} = camera;
+    if (lights < 2.4) crownedAt = null;
+    if (!step || reduced || (step === 1 && phase === 'revealing' && story.reveal < .75)) return;
+    const unfolding = 1 - pull;
+    const seed = step === 1 && phase === 'revealing' ? smooth(.75,1,story.reveal) : 1;
+    const fade = step === 4 ? 1 - .76*smooth(0,1.9,deliveryTime) : 1;
+    const n = (width<560 ? 540 : 870) * (step===4 ? .5+.5*fade : 1);
+    const glow = .51*unfolding + .33 + .17*smooth(0,1,lights);
+    const peak = Math.max(.03, crown);
+    const wind = .19*t + .35*camera.turn;
+    // Grains run up two helices. Project the far half behind the needles
+    // and the near half in front so they wrap around the growing crown.
+    for (let i=0;i<n;i++) {
+      const p=dust[i];
+      const u=(p.u + streamPhase + .18*(step===1?story.progress:1))%1;
+      const h=u*peak;
+      const loose=i%5===0;
+      const lane=i%3 === 1;
+      const a=wind+u*(10.3+unfolding*2.9)+(lane?Math.PI:0)+p.drift*.19;
+      const r=(.611+.35*pull)*Math.min(.84,.24+peak*.6)*Math.pow(1-u,.76);
+      const spread=(.025+.11*(1-u))*(loose?2.9:1)*p.spread*Math.min(peak*2,1);
+      const z=r*Math.sin(a), side=r*Math.cos(a);
+      const v=project(side+spread*Math.sin(p.spin+t),h+spread*Math.cos(p.spin+t),z);
+      const y=fieldTop+v.y;
+      if (y<fieldTop-5 || y>fieldTop+fieldHeight) continue;
+      const blink=.5+.5*Math.sin(p.flicker*t+p.spin);
+      const arc=.55+.45*Math.cos(7*u-t*1.5);
+      const strength=glow*seed*fade*(.32+.64*blink)*(.55+.63*arc)*smooth(0,.08,u)*(1-smooth(.91,1,u));
+      speck(v.x,y,i,strength,blink,z>0 && step<4 ? front : back,lane);
+    }
+    if (lights>0 && lights<2.28 && target) {
+      const rise = smooth(0,.2,lights)*(1-smooth(1.98,2.28,lights));
+      const y=fieldTop+target.y;
+      starburst(target.x,y,Math.min(17,scale*.07),rise*.74,t);
+    }
+    if (lights>=2.4) {
+      crownedAt ??= t;
+      const age=t-crownedAt;
+      const pos=project(0,2.018,0), y=fieldTop+pos.y;
+      const size=Math.min(1,scale/238);
+      const shine=smooth(0,.48,age)*fade;
+      light(back,gold,pos.x,y,104*size,shine*(.39+.07*Math.sin(t*2)));
+      if (age<2.45) {
+        starburst(pos.x,y,54*size,Math.sin(Math.PI*smooth(0,1.18,age))*.68,t);
+        for(let i=0;i<480;i++) {
+          const p=dust[i];
+          const u=(age-p.seed*.37)/1.98;
+          if(u<0 || u>1) continue;
+          const d=(.22+.78*p.u)*(1-(1-u)**3)*size;
+          const x=pos.x+Math.cos(p.spin)*d*205;
+          const fy=y+size*220*u*u+Math.sin(p.spin)*d*103;
+          if (fy<fieldTop+12) continue;
+          speck(x,fy,i,(1-u)*smooth(0,.10,u),p.u);
+        }
+      }
+    }
+    // Warm pinpricks rising from the snow, each at its own depth.
+    if(pull>0){
+      for(let i=0;i<175;i++) {
+        const p=dust[i];
+        const u=(p.u+t*(.065+.14*p.seed))%1;
+        const a=p.spin+wind*.72;
+        const r=(.56+.7*p.spread)*(1-.39*u);
+        const v=project(r*Math.cos(a)+.057*Math.sin(5*u+p.spin),1.94*u,r*Math.sin(a));
+        const amount=Math.sin(Math.PI*u)*pull*fade;
+        const twinkle=.5+.5*Math.cos(t*p.flicker+p.spin);
+        if(i%5===0) light(back, i%2?gold:mint,v.x,fieldTop+v.y,5+11*p.u,amount*twinkle*.31);
+        speck(v.x,fieldTop+v.y,i,amount*(.17+.58*twinkle),twinkle,back,i%3===1);
+      }
+    }
   }
 
   function snow(t, dt, motion, camera) {
@@ -297,6 +409,18 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
     const dt = lastDraw < 0 ? 0 : time - lastDraw;
     lastDraw = time;
     const t = reduced ? 0 : time;
+    streamPhase=(streamPhase+dt*(.055+.095*(1-camera.pull)))%1;
+    if (reduced) lure=null;
+    else if (cursor) {
+      lure ??= {x:cursor.x,y:cursor.y,strength:0};
+      const follow=1-Math.exp(-dt*16);
+      lure.x+=(cursor.x-lure.x)*follow;
+      lure.y+=(cursor.y-lure.y)*follow;
+      lure.strength+=(1-lure.strength)*follow;
+    } else if (lure) {
+      lure.strength*=Math.exp(-dt*6);
+      if (lure.strength<.01) lure=null;
+    }
     back.clearRect(0, 0, width, height);
     front.clearRect(0, 0, width, height);
     const {backdropX, backdropY, backdropZoom} = camera;
@@ -328,6 +452,7 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
       light(back, mint, rootX, ground - size * .7 * growing, size * .75 * growing, .08 * groundLight, size * 1.1 * growing);
     }
     if (step < 2 || (step === 2 && camera.pull < 1)) drawStarlight(story, t);
+    canopy(story, t, target);
     if (reduced) { sparks.length = 0; return; }
 
     // In-flight specks finish at their own chapter's destination.
@@ -340,6 +465,20 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
     const feeding = charging && story.phase === 'waiting' && target;
     if (feeding) {
       for (let i = 0; i < Math.min(4, Math.ceil(dt * 80)); i++) emit(pointer.x, pointer.y, focus);
+      // A smaller stream connects a moving fingertip to the next light.
+      const vx=focus.x-pointer.x, vy=focus.y-pointer.y;
+      const distance=Math.hypot(vx,vy);
+      if (distance>30) {
+        const reach=Math.min(49,distance*.138);
+        for(let i=0;i<145;i++) {
+          const p=dust[i], u=(p.u+time*1.37)%1;
+          const bend=Math.sin(u*Math.PI);
+          const side=reach*bend*(Math.sin(u*8-time*4+(i%2)*Math.PI)+p.drift*.65);
+          const x=pointer.x+vx*u+side*vy/distance;
+          const y=pointer.y+vy*u-side*vx/distance;
+          speck(x,y,i,bend*(.28+.59*p.seed),p.spread,front,i%2===0);
+        }
+      }
       light(front, gold, pointer.x, pointer.y, 35, .3);
       flare(front, pointer.x, pointer.y, 8, .95);
       light(front, step === 1 ? mint : gold, focus.x, focus.y, 23, .52);
@@ -363,5 +502,9 @@ export function createAtmosphere(sky, foreground, sceneFrame, landscape) {
     }
     if (sparks.length) sparks = sparks.filter(spark => spark.age < spark.life);
   }
-  return { aim, touch, draw, destroy: () => observer.disconnect() };
+  function pointer() {
+    if (!cursor || fieldHeight < 1 || width < 1) return null;
+    return { x: cursor.x * 2 / width - 1, y: 1 - (cursor.y - fieldTop) * 2 / fieldHeight };
+  }
+  return { aim, touch, draw, pointer, destroy: () => observer.disconnect() };
 }

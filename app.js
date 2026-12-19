@@ -151,6 +151,7 @@ function animate(now) {
   const story = { ...state, time, zoom: scene.zoom, camera: scene.camera, reduced: reduced.matches };
   const bow = gift.draw(story);
   atmosphere.draw(story, state.step < 3 ? scene.storyFocus() : bow);
+  scene.pointAt(atmosphere.pointer());
   music.update(story);
   if (!current || current.step !== state.step || current.phase !== state.phase ||
       current.progress !== state.progress || current.charging !== state.charging ||

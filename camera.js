@@ -124,7 +124,7 @@ export function frameStory(sequence, width, height, zoom, time, reduced) {
   }
   const focus = project(star.x, star.y, star.z)
   return {
-    scale, ground, pivot, pan, depth, orbit, project, focus, flight, energy,
+    scale, ground, pivot, pan, depth, orbit, project, focus, crown: star.y, flight, energy,
     pull, backdropX, backdropY, backdropZoom,
     groundLight: step === 0 ? 0 : dropping ? smooth(.34, .54, reveal) : 1
   }
