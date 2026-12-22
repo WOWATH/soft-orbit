@@ -44,7 +44,7 @@ function notify(message) {
   notice.hidden = !message;
   notice.textContent = message;
   clearTimeout(noticeTimer);
-  if (message) noticeTimer = setTimeout(() => { notice.hidden = true; }, 6200);
+  if (message) noticeTimer = setTimeout(() => { notice.hidden = true; }, 3600);
 }
 
 function label(button, text, symbol) {
@@ -64,29 +64,12 @@ function resetView() {
   scene.setRotation(.46);
 }
 
-function describe(state) {
-  const { phase, step, charging, needsRelease } = state;
-  if (phase === 'complete') {
-    return ['圣诞快乐', charging ? '松开即可留在雪夜里' : '愿你种下的心愿，在这个冬天发光', '长按再种一次'];
-  }
-  if (phase === 'revealing') {
-    const chapter = chapters[step - 1];
-    if (step === 1 && state.reveal < .61) return ['一颗星，落进雪里', '它会在这里生根发芽', '星光播种'];
-    if (step === 3 && state.reveal < .6) return ['最后一盏灯', '沿着树枝，一直亮到树顶', '正在点灯'];
-    if (step === 4) {
-      if (state.deliveryTime < 1.65) return ['听，雪夜里的铃声', '有一份祝福正穿过夜空', '礼物打开了'];
-      if (state.deliveryTime < 5.16) return ['圣诞老人来啦', '他沿着星光，撒下一路礼物', '礼物在路上'];
-      if (state.deliveryTime < 7.62) return ['有一封信，寄给你', '等信封飘近，轻点封蜡也能拆信', '雪夜来信'];
-      return ['来自圣诞老人的信', '愿你种下的心愿，在这个冬天发光', '正在拆信'];
-    }
-    return [chapter.revealTitle, chapter.revealHint, ['生根发芽','枝叶舒展','星光闪耀','心愿送达'][step - 1]];
-  }
-  const chapter = chapters[step];
-  let hint = chapter.hint;
-  if (needsRelease) hint = '先松开手，再跟着提示做一次';
-  else if (charging) hint = ['星尘正向掌心靠拢', '星光正沿着新枝向上蔓延', '一盏一盏，点亮整棵树', '再保持一下，丝带就要松开了'][step];
-  else if (state.progress > 0) hint = ['再次握拳，让星光落进雪里', '再竖起食指，小树就会接着长', '再次张开手掌，继续点亮彩灯', '再竖起食指，继续解开丝带'][step];
-  return [chapter.title, hint, chapter.action];
+function storyTitle({ phase, step, deliveryTime }) {
+  if (phase === 'complete') return '圣诞快乐';
+  if (phase === 'waiting') return chapters[step].title;
+  if (step === 4 && deliveryTime >= 5.16) return '有一封信，寄给你';
+  const chapter = chapters[step - 1];
+  return chapter.revealTitle || chapter.title;
 }
 
 function updatePrompt(state) {
@@ -97,10 +80,12 @@ function updatePrompt(state) {
     stage.dataset.chapter = step;
     stage.toggleAttribute('data-delivered', phase === 'complete');
     byId('journey-panel').dataset.phase = phase;
-    action.dataset.replay = String(phase === 'complete');
+    const complete = phase === 'complete';
     action.setAttribute('aria-disabled', String(revealing));
-    const icon = revealing ? ['seed','pine','light','gift'][step - 1] : phase === 'complete' ? 'reset' : 'finger';
-    action.querySelector('use').setAttribute('href', '#' + icon);
+    if (!revealing) {
+      actionText.textContent = complete ? '长按再种' : chapters[step].action;
+      action.querySelector('use').setAttribute('href', complete ? '#seed' : '#finger');
+    }
     for (const item of milestones) {
       const index = Number(item.dataset.step);
       const active = index === (revealing ? step : step + 1);
@@ -109,15 +94,13 @@ function updatePrompt(state) {
       else item.removeAttribute('aria-current');
     }
   }
-  const [title, hint, buttonLabel] = describe(state);
+  const title = storyTitle(state);
   if (byId('journey-title').textContent !== title) {
     byId('journey-title').textContent = title;
     caption.classList.remove('in');
     void caption.offsetWidth;
     caption.classList.add('in');
   }
-  if (byId('journey-description').textContent !== hint) byId('journey-description').textContent = hint;
-  if (actionText.textContent !== buttonLabel) actionText.textContent = buttonLabel;
   if (progress !== current?.progress || changed) {
     fill.style.transform = 'scaleX(' + progress + ')';
     progressBar.setAttribute('aria-valuenow', Math.round(progress * 100));
@@ -316,7 +299,9 @@ const tracker = createHandTracker({
   onStatus(status) {
     cameraState = status;
     stage.dataset.camera = status;
+    stage.toggleAttribute('data-camera-on', ['requesting','loading','active'].includes(status));
     byId('camera-label').textContent = cameraStates[status];
+    cameraButton.title = cameraStates[status];
     byId('camera-preview').hidden = !['active','loading'].includes(status);
     cameraButton.setAttribute('aria-pressed', String(status === 'active'));
     cameraStatus.textContent = status === 'loading' ? '正在载入手势…' : '请举起手';
@@ -325,17 +310,17 @@ const tracker = createHandTracker({
       journey.setGesture(null, performance.now());
       atmosphere.aim(null);
     }
-    if (status === 'requesting') notify('请在浏览器中允许使用摄像头，画面仅在本机处理。');
+    if (status === 'requesting') notify('摄像头画面仅在本机处理');
     else notify('');
   },
   onError(error) {
     const messages = {
-      NotAllowedError: '请在浏览器地址栏允许摄像头权限，或长按画面继续。',
-      NotFoundError: '未找到摄像头。连接后可重试，或长按画面继续。',
-      NotReadableError: '摄像头正在被占用。请关闭占用它的程序后重试。',
-      NotSupportedError: '浏览器暂时无法使用摄像头，长按画面也能继续。'
+      NotAllowedError: '摄像头未授权，可长按画面继续',
+      NotFoundError: '未找到摄像头，可长按画面继续',
+      NotReadableError: '摄像头被占用，请稍后重试',
+      NotSupportedError: '摄像头不可用，可长按画面继续'
     };
-    notify(messages[error.name] || (/[\u3400-\u9fff]/u.test(error.message) ? error.message : '手势开启失败，请重新开启或长按画面继续。'));
+    notify(messages[error.name] || (/[\u3400-\u9fff]/u.test(error.message) ? error.message : '手势未开启，可长按画面继续'));
   },
   onFrame(frame) {
     drawHands(frame.landmarks);
@@ -366,9 +351,9 @@ const tracker = createHandTracker({
     }
     previousHand = pointer ? { pointer, pose, x: frame.x, time: now, count: frame.landmarks.length } : null;
     journey.setGesture(pose, now, boost);
-    const hint = !pointer ? '请举起手' : current.needsRelease ? '先放松双手' :
-      current.phase === 'revealing' ? '已完成' : current.charging ? '保持手势' :
-        current.phase === 'complete' ? '握拳再种一次' : ['握拳','竖起食指','张开手掌','再竖起食指'][current.step];
+    const hint = current.phase === 'revealing' || (current.phase === 'complete' && !pointer) ? '' : !pointer ? '请举起手' :
+      current.needsRelease ? '先放松双手' : current.charging ? '保持手势' :
+        current.phase === 'complete' ? '握拳再种' : ['握拳','竖起食指','张开手掌','再竖起食指'][current.step];
     if (cameraStatus.textContent !== hint) cameraStatus.textContent = hint;
   }
 });
@@ -395,7 +380,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 audioButton.hidden = typeof window.Audio !== 'function';
 function musicError() {
-  notify('暂时无法播放《雪花落进拿铁里》，请点扬声器重试。');
+  notify('音乐未播放，点扬声器重试');
 }
 function startMusic() {
   music.start().catch(musicError);

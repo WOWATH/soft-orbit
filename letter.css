@@ -68,22 +68,22 @@
   position: absolute; inset: 0; background: linear-gradient(107deg,transparent 37%,#fffae097 48%,transparent 59%);
   mix-blend-mode: screen;
 }
-#stage[data-chapter="4"] .stage-hint, #stage[data-chapter="4"] .view-tools { visibility: hidden }
+#stage[data-chapter="4"] .view-tools { visibility: hidden }
 #stage[data-chapter="4"] #camera-preview { width: min(13vw, 168px); bottom: max(14px,env(safe-area-inset-bottom)) }
 #stage[data-chapter="4"] #tree-canvas { cursor: default }
 #stage[data-chapter="4"][data-delivered] #tree-canvas { cursor: pointer }
-#stage[data-chapter="4"][data-delivered] .caption h1 { display: none }
-.letter-actions { display: none; margin-top: 6px }
-.letter-actions button { font-size: 14px; gap: 7px; padding: 6px 12px; color: #ffe3ae; pointer-events: auto }
-.letter-actions .icon { width: 17px; height: 17px }
-.letter-actions button:hover { background: #ffdfb317 }
-#stage[data-delivered] .letter-actions { display: flex; align-items: center; justify-content: center; gap: 8px }
-#stage[data-delivered] .letter-actions::before { content: ""; background: #ffd4966b; height: 13px; width: 1px }
-#read-button { order: -1 }
-#stage[data-delivered] .actions { margin-top: 11px }
-@media(max-height: 620px) {
-  #stage[data-delivered] .caption p { display: none }
-  .letter-actions { margin-top: 0 }
+#stage:not([data-delivered]) :is(#read-button, #delivery-repeat) { display: none }
+#stage[data-delivered] .actions {
+  --size: clamp(38px, 11vw, 48px);
+  margin: 0; gap: clamp(6px, 2vw, 12px);
+}
+#stage[data-delivered] .actions button {
+  height: var(--size); min-height: 0; min-width: 0; padding: 0;
+  width: min(30vw, 154px); font-size: clamp(13px, 3.6vw, 15px); gap: clamp(4px, 1.5vw, 9px);
+}
+#stage[data-delivered] .actions :is(#camera-button, #delivery-repeat) { width: var(--size) }
+@media(max-width: 430px) {
+  #stage[data-delivered] .actions .icon { width: 17px; height: 17px }
 }
 @media(max-width: 730px) and (orientation: portrait) {
   #stage[data-chapter="4"] #camera-preview { width: 74px; top: max(125px,16%); bottom: auto; opacity: .83 }
@@ -91,4 +91,9 @@
 }
 @media(max-height: 550px) and (orientation: landscape) {
   #stage[data-chapter="4"] #camera-preview { width: 78px; bottom: 7px }
+  #stage[data-delivered] .actions { --size: 36px; gap: 7px }
+  #stage[data-delivered] .actions button { width: min(26vw,126px); font-size: 13px; gap: 4px }
+}
+@media(max-width: 500px) and (orientation: landscape) {
+  #stage[data-chapter="4"] #camera-preview { bottom: 58px }
 }

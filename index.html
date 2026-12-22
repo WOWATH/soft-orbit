@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#061827">
   <link rel="icon" href="./orbit.svg" type="image/svg+xml">
   <title>有一封信，寄给你</title>
-  <meta name="description" content="轻触星光，打开这份心意。">
+  <meta name="description" content="愿这个冬天，有星光为你停留。">
   <meta property="og:title" content="有一封信，寄给你">
-  <meta property="og:description" content="轻触星光，打开这份心意。">
+  <meta property="og:description" content="愿这个冬天，有星光为你停留。">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./letter.css">
@@ -29,13 +29,13 @@
     <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
     <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.4 7.1M4 5v5h5"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M4.5 8A8.5 8.5 0 1 1 4 15M4 3.5V8h4.5"/><path d="m10 8.8 5.2 3.2-5.2 3.2Z" fill="currentColor" stroke-width="1"/></symbol>
     <symbol id="finger" viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 9.7 6.1M4.7 6c-1 2.1-1 4.8-1 7.3M18.5 19c.9-2.2 1.5-4.4 1.5-7.1M5.5 18C7 15.2 7 12.8 7 10a5 5 0 0 1 10 0c0 5.2-.7 8.1-2.3 11M8.2 20c2-3.8 2-6.8 2-10a1.8 1.8 0 0 1 3.6 0c0 3.7-.5 7.6-2.5 12"/></symbol>
     <symbol id="seed" viewBox="0 0 24 24"><path d="M12 21v-6c0-5.7 3.7-8.8 9.5-9-.3 6.3-3.4 9-9.5 9Zm0 2c0-5.8-3.6-9-9.5-9 .4 5.5 4 8 9.5 8Z" transform="translate(0 -2)"/></symbol>
     <symbol id="pine" viewBox="0 0 24 24"><path d="m12 2-5 7h2.2L5 14h3l-4 5h16l-4-5h3l-4.2-5H17L12 2Zm0 17v3"/></symbol>
     <symbol id="light" viewBox="0 0 24 24"><path d="m12 2 2.9 6.3 6.8.9-5 4.8 1.2 6.9-5.9-3.3-6 3.3L7.3 14l-5-4.8 6.8-.9L12 2Z"/></symbol>
     <symbol id="gift" viewBox="0 0 24 24"><path d="M3 8.5h18v4H3zm2 4V21h14v-8.5M12 8v13M12 8C7 8 5.4 7 5.4 4.9a2.4 2.4 0 0 1 2.4-2.4C10.4 2.5 12 8 12 8Zm0 0c5 0 6.6-1 6.6-3.1a2.4 2.4 0 0 0-2.4-2.4C13.6 2.5 12 8 12 8Z"/></symbol>
     <symbol id="done" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="drag" viewBox="0 0 24 24"><rect x="6" y="2.8" width="12" height="18.4" rx="6"/><path d="M12 6v3"/></symbol>
   </defs></svg>
 
   <main id="stage" data-chapter="0" aria-label="冬夜里的粒子圣诞树">
@@ -65,19 +65,16 @@
     </header>
     <div id="journey-panel" class="prompt">
       <div class="caption" aria-live="polite" aria-atomic="true">
-        <h1 id="journey-title">种下一棵圣诞树</h1>
-        <p id="journey-description">握拳聚拢星尘，或长按画面播种</p>
-      </div>
-      <div class="letter-actions">
-        <button id="read-button" aria-haspopup="dialog"><svg class="icon"><use href="#book"/></svg>展开读信</button>
-        <button type="button" id="delivery-repeat"><svg class="icon"><use href="#reset"/></svg>重播送礼</button>
+        <h1 id="journey-title">今晚，许个愿吧</h1>
       </div>
       <div class="actions">
         <button id="camera-button" aria-pressed="false"><svg class="icon"><use href="#hand"/></svg><span id="camera-label">开启手势</span></button>
+        <button id="read-button" aria-haspopup="dialog"><svg class="icon"><use href="#book"/></svg>展开读信</button>
         <button id="journey-action" type="button">
           <svg class="icon"><use href="#finger"/></svg><span id="action-label">长按播种</span>
           <span id="journey-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="当前动作进度" aria-valuenow="0"><span id="journey-fill"></span></span>
         </button>
+        <button type="button" id="delivery-repeat" title="重播送礼" aria-label="重播送礼"><svg class="icon"><use href="#replay"/></svg></button>
       </div>
     </div>
     <div id="camera-preview" hidden>
@@ -87,7 +84,6 @@
     </div>
     <div id="camera-message" role="status" hidden></div>
     <footer>
-      <div class="stage-hint"><svg class="icon"><use href="#drag"/></svg>拖动旋转<span>·</span>滚轮缩放</div>
       <div class="view-tools">
         <button id="zoom-out" title="缩小" aria-label="缩小"><svg class="icon"><use href="#minus"/></svg></button>
         <output id="zoom-value" aria-label="缩放比例">100%</output>
@@ -98,18 +94,15 @@
   </main>
   <dialog id="guide-dialog" aria-labelledby="guide-title">
     <div class="guide-body">
-      <div class="guide-header"><h2 id="guide-title">种一棵圣诞树</h2><button id="guide-close" aria-label="关闭指南"><svg class="icon"><use href="#close"/></svg></button></div>
-      <p>打开手势后，跟着雪地上的提示慢慢做。停下来歇一会儿，已经长出的枝叶会等你。</p>
+      <div class="guide-header"><h2 id="guide-title">种一树星光</h2><button id="guide-close" aria-label="关闭指南"><svg class="icon"><use href="#close"/></svg></button></div>
       <ol class="guide-steps">
-        <li><svg class="icon"><use href="#seed"/></svg><div><strong>握拳播种</strong><span>把手指合拢，等星光落进雪里。</span></div></li>
-        <li><svg class="icon"><use href="#pine"/></svg><div><strong>食指育树</strong><span>竖起食指，慢慢向上抬手，帮助枝叶生长。</span></div></li>
-        <li><svg class="icon"><use href="#light"/></svg><div><strong>张掌点灯</strong><span>张开五指，轻轻挥动手掌，点亮树梢。</span></div></li>
-        <li><svg class="icon"><use href="#gift"/></svg><div><strong>食指拆礼物</strong><span>点灯后收起其余手指，只留食指竖起。也可以双手比心。</span></div></li>
+        <li><svg class="icon"><use href="#seed"/></svg><strong>播种</strong><span>轻轻握拳</span></li>
+        <li><svg class="icon"><use href="#pine"/></svg><strong>育树</strong><span>竖起食指，慢慢上抬</span></li>
+        <li><svg class="icon"><use href="#light"/></svg><strong>点灯</strong><span>张开手掌，轻轻挥动</span></li>
+        <li><svg class="icon"><use href="#gift"/></svg><strong>拆礼物</strong><span>再竖起食指，或双手比心</span></li>
       </ol>
-      <p>长按画面或下方按钮，也能分几次完成每一步。拖动旋转，滚轮或双指缩放。选中画面后，按住空格键也能继续。</p>
-      <p>圣诞老人会骑着驯鹿飞过夜空。轻点封蜡可提前拆信，点信纸可展开阅读。双手比心可以重播送礼，握拳保持两秒可以重新种树。</p>
-      <p>点右上角的「写祝福」填写收信人、正文和落款。选择「下载赠送版」，就能把整棵树和信一起送出去。开始互动后会播放《雪花落进拿铁里》，点扬声器可静音。</p>
-      <p class="note">摄像头画面仅在本机处理。再次点击手势按钮即可关闭。</p>
+      <p>也可长按画面或空格键，松开再按。</p>
+      <p class="note">拖动旋转，滚轮或双指缩放。手势仅在本机识别。</p>
     </div>
   </dialog>
   <dialog id="write-dialog" aria-labelledby="write-title">
@@ -120,9 +113,9 @@
           <button type="button" class="close-note" aria-label="关闭编辑"><svg class="icon"><use href="#close"/></svg></button>
         </div>
         <label for="recipient">收信人</label>
-        <input id="recipient" type="text" maxlength="18" placeholder="留空时写作「祝你圣诞快乐」" autocomplete="off">
+        <input id="recipient" type="text" maxlength="18" placeholder="想念的那个人" autocomplete="off">
         <label for="wish-body">祝福语 <span id="wish-count"></span></label>
-        <textarea id="wish-body" maxlength="600" rows="6" placeholder="把想对那个人说的话写在这里…" required></textarea>
+        <textarea id="wish-body" maxlength="600" rows="6" placeholder="想对你说…" required></textarea>
         <label for="sender">落款 <span>选填</span></label>
         <input id="sender" type="text" maxlength="24" placeholder="你的名字" autocomplete="off">
       </div>

@@ -3,27 +3,21 @@
 export const chapters = [
   {
     gesture: 'scatter', holdMs: 1150, revealMs: 3300,
-    title: '种下一棵圣诞树', action: '长按播种',
-    hint: '握拳聚拢星尘，让种子落进雪里',
-    revealTitle: '雪地里冒出了新芽', revealHint: '一颗小小的心愿，悄悄扎下了根'
+    title: '今晚，许个愿吧', action: '长按播种',
+    revealTitle: '一颗星，落进雪里'
   },
   {
     gesture: 'grow', holdMs: 3800, revealMs: 2900,
-    title: '让小树慢慢长大', action: '长按育树',
-    hint: '竖起食指，向上抬手能让小树长得更快',
-    revealTitle: '新枝迎着雪花舒展', revealHint: '最后一簇松针，长到了树梢'
+    title: '心愿悄悄发芽', action: '长按育树'
   },
   {
     gesture: 'tree', holdMs: 2050, revealMs: 1600,
-    title: '为它点一树星光', action: '长按点灯',
-    hint: '张开五指，轻轻挥动手掌点亮彩灯',
-    revealTitle: '树顶的星星亮了', revealHint: '看看树下，多了一份什么？'
+    title: '愿你一路有光', action: '长按点灯'
   },
   {
     gesture: 'grow', alternateGesture: 'heart', holdMs: 1550, revealMs: 10800,
-    title: '拆开树下的礼物', action: '长按拆礼物',
-    hint: '单手竖起食指解开丝带，也可以双手比心',
-    revealTitle: '来自圣诞老人的信', revealHint: '一张贺卡，带着雪夜的祝福'
+    title: '这份惊喜，留给你', action: '长按拆礼物',
+    revealTitle: '听，雪夜里的铃声'
   }
 ];
 export const deliveryDuration = chapters[3].revealMs / 1000;
