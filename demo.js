@@ -3,9 +3,26 @@
 import { chapters } from './journey.js';
 
 const poses = ['fist', 'point', 'palm', 'point'];
-const prompts = ['握拳', '竖起食指', '张开手掌', '再竖起食指'];
 const waits = [1.28, 1.02, 1, 2.16];
 const clamp = t => Math.max(0, Math.min(1,t));
+
+// Keep the cue on screen while the bear lowers its paw, even after a pause.
+const cues = [
+  ['01 · 握紧拳头', '把星光种进雪里'],
+  ['02 · 竖起食指', '向上抬，让树长大'],
+  ['03 · 张开手掌', '挥挥手，点亮彩灯'],
+  ['04 · 再竖起食指', '打开树下的礼物']
+];
+export function guideCaption({step, phase, reveal, deliveryTime}) {
+  if (phase === 'waiting') return cues[step];
+  if (step === 1) return reveal < .42 ? cues[0] : ['星光落地', '心愿悄悄发芽'];
+  if (step === 2) return reveal < .23 ? cues[1] : ['枝叶舒展', '小树长大啦'];
+  if (step === 3) return cues[2];
+  if (deliveryTime < 1.1) return cues[3];
+  if (deliveryTime < 5.15) return ['圣诞老人来啦', '礼物从天而降'];
+  if (deliveryTime < 7.65) return ['雪夜来信', '信封里藏着祝福'];
+  return ['圣诞快乐', '愿你岁岁平安'];
+}
 
 export function createDirector() {
   let entry = 0, last = -1, time = 0;
@@ -29,7 +46,6 @@ export function createDirector() {
       if (index === 2) focus = {x:.5+.24*Math.sin(8*progress), y:.65-.41*progress};
       if (index === 3) focus = {x:.74, y:.64-.04*progress};
     }
-    return {time, pose, amount, gesture, focus, progress:active ? progress : 1, celebrate,
-      label:active ? prompts[index] : (step === 4 ? (elapsed > 7.6 ? '圣诞快乐' : '雪夜来信') : ['星光落地','枝叶舒展','星星亮了'][index])};
+    return {time, pose, amount, gesture, focus, progress:active ? progress : 1, celebrate};
   };
 }

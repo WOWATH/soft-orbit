@@ -6,7 +6,7 @@ import { createAtmosphere } from './atmosphere.js';
 import { mountWishes } from './wishes.js';
 import { createMusic } from './music.js';
 import { drawGuide } from './guide-character.js';
-import { createDirector } from './demo.js';
+import { createDirector, guideCaption } from './demo.js';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -131,7 +131,6 @@ function animate(now) {
     journey.setGesture(paw.gesture, now);
     atmosphere.aim(paw.focus);
     drawGuide(bear, {...paw, reduced: reduced.matches});
-    if (byId('bear-pose').textContent !== paw.label) byId('bear-pose').textContent = paw.label;
   }
   const state = journey.tick(now, elapsed);
   state.deliveryTime = state.step === 4 ? state.reveal * deliveryDuration : 0;
@@ -149,7 +148,8 @@ function animate(now) {
   scene.pointAt(atmosphere.pointer());
   music.update(story);
   if (demo) {
-    const line = state.deliveryTime > 7.6 ? '愿你岁岁平安' : storyTitle(state);
+    const [label, line] = guideCaption(state);
+    if (byId('bear-pose').textContent !== label) byId('bear-pose').textContent = label;
     if (byId('bear-story').textContent !== line) byId('bear-story').textContent = line;
   }
   if (!current || current.step !== state.step || current.phase !== state.phase ||

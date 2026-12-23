@@ -172,66 +172,126 @@ export function drawGuide(ctx, { time = 0, pose = 'fist', amount = 0, progress =
   }
   ctx.restore();
 
-  // The paw opens from a round fur ball into five short, padded toes.
+  // A single soft paw silhouette. The toes curl inward as a group, with
+  // just one toe lifting to touch the star in the pointing gesture.
   const swing = wave && !reduced ? Math.sin(t*(celebrate ? 5.6 : 4.3)) : 0;
-  const x = mix(293,317,lift) + lift*swing*4;
-  const y = mix(319,wave ? 174 : point ? 202-45*ease(progress) : 159,lift)+3*breath;
-  const roll = -.29*(1-lift)+lift*(wave ? swing*.21 : point ? .03 : -.15);
-  const arm = [[217,314],[300,327,x,y+23]];
-  path(arm,null,dark,96);
-  path(arm,null,linear(x-55,y,x+30,y+83,'#bf602f','#e18b43','#9f4729'),88);
-  ctx.save(); ctx.translate(x,y); ctx.rotate(roll);
-  glow(0,-12,105,'rgba(255,188,72,.39)','rgba(255,188,72,0)');
-  const spread = wave ? ease((lift-.18)/.68) : 0;
-  const fur = soft(-12,-44,103,'#ffd377','#e8903e','#a54c29');
-  const pawEdge = '#61272a';
-  const beans = linear(0,-25,0,33,'#f4937b','#e26a5f','#a03d43');
-  const toes = [];
-  for (let i=0;i<5;i++) {
-    const raised = point && i===1;
-    const stretch = raised ? ease((lift-.21)/.63) : spread;
-    const u = mix([-40,-21,2,24,41][i],raised ? -20 : [-59,-35,0,35,57][i],stretch);
-    const v = mix([-18,-32,-36,-29,-13][i],raised ? -103 : [-28,-60,-74,-60,-27][i],stretch);
-    const r = [16,19,20,18,16][i];
-    const stroke = [[(i-2)*12,-2],[u,v]];
-    toes.push({u,v,r,stroke,stretch});
-    path(stroke,null,pawEdge,2*r+7);
+  const spread = wave ? ease((lift-.15)/.68) : 0;
+  const reach = point ? ease((lift-.2)/.64) : 0;
+  const x = mix(290,313,lift) + lift*swing*3;
+  const y = mix(328,wave ? 154 : point ? 195-48*ease(progress) : 155,lift)+3*breath;
+  const roll = -.31*(1-lift)+lift*(wave ? swing*.24 : point ? .12 : -.15);
+
+  // A broad furry foreleg, tapering into the back of the paw.
+  const joint = mix(331,252,lift);
+  path([[167,330],[169,295,194,273,217,270],
+    [221,268,231,joint+12,x-61,joint-8],[x-69,joint-5],
+    [x-52,joint-28,x-54,y+45,x-51,y+15],[x+53,y+12],
+    [x+58,y+54,x+50,joint-31,x+45,joint-19],[x+53,joint-24],
+    [x+46,joint-2,x+35,joint+9],[x+43,joint+5],
+    [x+34,joint+28,308,309,291,330]],
+    linear(x-54,y+56,x+30,y+94,'#ffc067','#d97c36','#893a26'),dark,4);
+  path([[185,292],[199,278,214,276]],null,'#ffce77',4);
+  if (lift>.45) {
+    ctx.save(); ctx.translate(x,joint);
+    ctx.globalAlpha=ease((lift-.45)/.55);
+    path([[-31,-15],[-23,-1,-13,-11],[-10,-4,-4,-3],[3,-1,7,-9]],null,'#ca672c',3.5);
+    path([[27,-29],[26,-20,20,-13],[27,-17],[24,-6,14,0]],null,'#9e4828',3);
+    path([[-35,3],[-30,12,-22,6],[-17,14,-10,8]],null,'#f9ad56',4);
+    ctx.restore();
   }
-  oval(0,1,57,56,pawEdge);
-  oval(0,1,53,52,fur);
-  for (const {stroke,r} of toes) path(stroke,null,fur,2*r);
-  // When folded, the lower pads are tucked in under the curled toes.
+  ctx.save(); ctx.translate(x,y); ctx.rotate(roll);
+  glow(0,-12,101,'rgba(255,188,72,.39)','rgba(255,188,72,0)');
+  ctx.scale(.91+.09*spread,.87+.13*spread);
+  const pawEdge = '#57252b';
+  const honey = soft(-15,-39,117,'#ffda89','#f5a54d','#ad502c');
+  const tips = [
+    {u:-48+6*reach,v:-17-3*spread-59*reach,r:-.56+.36*reach},
+    {u:-17+12*reach,v:-37-10*spread-5*reach,r:-.15},
+    {u:17+6*reach,v:-37-10*spread+2*reach,r:.15},
+    {u:48,v:-17-3*spread,r:.56}
+  ];
+  const a = tips[1].v, b = tips[2].v;
+  const side = tips[3].v;
+  const raise = (base, extended) => base.map((v,i)=>mix(v,extended[i],reach));
+  // Short rounded toe caps and little tufts on both cheeks of the paw.
+  path([[-62,7],
+    raise([-82,side-2,-64,side-30,-43,side-19],[-68,-44,-67,-57,-64,-76]),
+    raise([-43,side-19,-43,side-19,-43,side-19],[-64,-110,-28,-115,-20,-65]),
+    raise([-44,a-19,-21,a-34,0,a-13],[-18,-61,3,-69,10,-55]),
+    raise([5,a-5,2,b-16,6,b-19],[13,-47,11,-51,16,-54]),
+    [22+4*reach,b-36,43,b-17,43,side-19],
+    [66,side-30,81,side-1,62,7],
+    [66,17,64,25],[59,21],[61,35,52,42],[51,35],
+    [43,56,24,62,10,61],[14,66],[0,66,-10,61],[-9,65],
+    [-40,59,-51,35],[-52,42],[-61,34,-59,20],[-65,25],[-66,15,-62,7]],
+    honey,pawEdge,4.3);
+  path([[-53,0],[-53,-20,-25,-33,0,-33],[26,-33,53,-21,53,0],
+    [56,36,25,49,0,51],[-29,49,-54,34,-53,0]],
+    soft(-6,-12,72,'#fff3c1','#ffda8a','#ed923e'));
+  for(const side of [-1,1]) {
+    ctx.save(); ctx.scale(side,1);
+    path([[47,29],[55,20,54,8]],null,'#ffca75',3.3);
+    path([[43,36],[39,43,29,45]],null,'#fbb45c',3);
+    ctx.restore();
+  }
+
+  // Broad central pad with three soft lobes, framed by the lighter fur.
+  const ruby = '#88353a';
   ctx.save();
-  ctx.translate(0,13);
-  ctx.scale(.82+spread*.18,.55+spread*.45);
-  path([[-26,1],[-16,-22,-6,-19,0,-17],[15,-23,34,0,31,13],
-    [26,32,7,14,0,17],[-26,31,-39,15,-26,1]],beans,'#9b4138',2.6);
+  ctx.translate(0,26-9*spread);
+  ctx.scale(.78+.22*spread,.61+.39*spread);
+  path([[-35,2],[-30,-7,-21,-7,-16,-16],[-9,-30,9,-30,16,-16],
+    [21,-7,30,-7,35,2],[47,22,26,34,9,25],
+    [3,22,-3,22,-9,25],[-26,34,-47,22,-35,2]],
+    soft(-5,-15,46,'#ffc2ad','#fc8a81','#ca4953'),ruby,3.5);
+  path([[-28,3],[-38,16,-24,21,-17,19],[0,10,13,19,20,20],[31,22,35,10,29,5],
+    [25,23,12,12,1,12],[-19,13,-27,23,-28,3]],'#b7384944');
+  oval(-8,-13,6,3.3,'#ffe0c6',-.6);
+  oval(-25,6,4,3,'#ffdac4',-.65);
   ctx.restore();
-  for (const {u,v,r,stretch} of toes) {
-    ctx.save(); ctx.translate(u,v);
-    ctx.rotate(u*.007);
-    const ratio=1-stretch;
-    if (ratio>.01) {
-      ctx.globalAlpha=ratio;
-      oval(0,8,r+1,r+6,'#85402c');
-      oval(0,5,r,r+6,linear(-r,-r,r,r+5,'#ffd27a','#ec9d4c','#bd6330'));
-      ctx.globalAlpha=1;
+
+  for (let i=0;i<4;i++) {
+    const {u,v,r} = tips[i];
+    const show = i===0 && point ? reach : spread;
+    const inner = i===1 || i===2;
+    ctx.save(); ctx.translate(u,v); ctx.rotate(r);
+    // Roll the pads into view as the fur lifts, keeping just one contour
+    // visible at each toe instead of fading between two silhouettes.
+    const uncurl = ease((show-.3)/.64);
+    if (uncurl>0) {
+      ctx.save();
+      ctx.translate(0,13*(1-uncurl));
+      ctx.scale(.8+.2*uncurl,uncurl);
+      // Ivory claw tip just peeking out beyond each fur tuft.
+      path([[-7,-18],[-6,-24,-3,-29,0,-30],[5,-26,7,-21,6,-17],
+        [-1,-20,-7,-18]],cream,'#713631',2.5);
+      oval(0,1,inner?19:18,21,soft(0,1,21,'#ffeabe','#ffd984','#ffd98400'));
+      oval(0,2,14.2,16.8,ruby);
+      oval(0,1.5,11.7,14.1,linear(-3,-12,4,15,'#ffb5a1','#ff9486','#e36466'));
+      oval(-3,-5,4.1,3.4,'#ffefcf',-.5);
+      ctx.restore();
     }
-    if (stretch>.01) {
-      ctx.globalAlpha=stretch;
-      oval(0,1,r*.67,r*.79,'#923c35');
-      oval(0,1,r*.57,r*.68,linear(-6,-10,2,14,'#ffafa2','#fa806d','#ca4d50'));
-      oval(-3,-4,3,2.3,'#ffddd0',-.23);
-      ctx.globalAlpha=1;
+    const curl = 1-ease(show/.5);
+    if (curl>0) {
+      ctx.translate(0,-9*(1-curl));
+      ctx.scale(1,curl);
+      // Fold the pads away and roll the fur over the short claws.
+      const end = inner ? 36 : 29;
+      path([[-7,end-4],[-5,end+6,1,end+9],[7,end+3,7,end-5]],
+        cream,'#76342e',2.4);
+      path([[-17,-3],[-20,end-11,-16,end,-2,end],[16,end,19,end-14,17,-4]],
+        linear(-4,-9,0,end,'#ffcb75','#ffa748','#cb632c'));
+      path([[-16,11],[-17,end-4,-10,end,0,end],[12,end,17,end-8,16,9]],null,'#9e4b2e',3);
+      path([[-12,-7],[-9,-14,1,-14]],null,'#ffdf90',4);
     }
     ctx.restore();
   }
-  if(point && lift>.88){
-    const tip = toes[1];
-    glow(tip.u,tip.v-34,26,'rgba(255,191,67,.85)','rgba(255,191,67,0)');
-    star(tip.u,tip.v-34,10+2.6*breath);
+  if (reach>.75) {
+    ctx.globalAlpha=clamp((reach-.75)*4);
+    const tip = tips[0];
+    glow(tip.u-5,tip.v-48,25,'rgba(255,191,67,.96)','rgba(255,191,67,0)');
+    star(tip.u-5,tip.v-48,12+2*breath);
   }
-  path([[-24,45],[-19,51,-14,47],[-10,54,-3,48]],null,'#e89747',4);
   ctx.restore();
   if (lift>.85) {
     star(255,79+3*breath,7+1.7*Math.sin(t*4));
