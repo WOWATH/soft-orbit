@@ -9,6 +9,8 @@ export function drawGuide(ctx, { time = 0, pose = 'fist', amount = 0, progress =
   const lift = celebrate ? 1 : ease(amount);
   const point = pose === 'point' && !celebrate;
   const wave = pose === 'palm' || celebrate;
+  const hugging = pose === 'fist' && !celebrate;
+  const looking = point || pose === 'gift';
   const breath = Math.sin(t * 2.4);
   ctx.save();
   if (ctx.canvas) ctx.scale(ctx.canvas.width / 400, ctx.canvas.height / 300);
@@ -82,6 +84,9 @@ export function drawGuide(ctx, { time = 0, pose = 'fist', amount = 0, progress =
     glow(x,y,20,'rgba(255,204,110,.38)','rgba(255,204,110,0)');
     star(x,y,5+2*Math.cos(t * 3.2 + i));
   }
+  // Lean into the wish, then make room for the rising star beside the bear.
+  const lean = mix(32,hugging ? 59 : 0,lift);
+  ctx.translate(lean,hugging ? -5*lift : 0);
   // Teddy's belly, broad shoulders and rounded ears.
   path([[9,312],[21,237,83,204],[181,204],[236,223,262,321]],
     linear(104,210,111,316,'#693127','#af522b','#de8241'),dark,4);
@@ -118,7 +123,8 @@ export function drawGuide(ctx, { time = 0, pose = 'fist', amount = 0, progress =
     oval(x+side*16-4,y+27,3,2,cream);
     oval(x+side*16+4,y+27,2,1.5,'#ffefb8');
     ctx.save(); ctx.translate(x,y);
-    if (blink > .74 || (celebrate && Math.cos(2.5*t)>-.35)) {
+    if (looking) ctx.translate(4*lift, (1-4*progress)*lift);
+    if ((hugging && progress>.2 && lift>.92) || blink > .74 || (celebrate && Math.cos(2.5*t)>-.35)) {
       path([[-12,3],[0,-12,12,3]],null,'#38191d',7);
     } else {
       ctx.scale(1, 1-blink);
@@ -172,144 +178,174 @@ export function drawGuide(ctx, { time = 0, pose = 'fist', amount = 0, progress =
   }
   ctx.restore();
 
-  // Tuck the paw against the scarf at rest. Lead the wave with the paw,
-  // leaving the elbow low so the little foreleg stays close to the body.
-  const swing = wave && !reduced ? Math.sin(t*(celebrate ? 5.6 : 4.3)) : 0;
-  const open = wave ? ease((lift-.22)/.61) : 0;
-  const reach = point ? ease((lift-.26)/.64) : 0;
-  const bounce = Math.sin(lift*Math.PI);
-  const x = mix(226,304,lift)+lift*swing*10+14*bounce;
-  const y = mix(264,point ? 204-41*ease(progress) : wave ? 169 : 178,lift)+breath*2.6-7*bounce;
-  const angle = mix(-.56,wave ? .06+swing*.27 : point ? .045 : -.045,lift);
-  const wristX = x-11*lift-swing*5*lift;
-  const wristY = y+37;
-  path([[173,334],[177,295,201,273,230,268+26*(1-lift)],
-    [wristX-38,260+48*(1-lift),wristX-32,wristY+14,wristX-30,wristY-14],
-    [wristX+34,wristY-13],
-    [wristX+41,wristY+41,303,313,255,336]],
-    linear(wristX-60,wristY+17,wristX+16,wristY+57,'#ffc466','#ed9741','#a24628'),dark,4);
-  path([[194,295],[203,281,226,276+23*(1-lift)]],null,'#ffda8c',4);
-
-  // Short knitted wristband in the same colours as the scarf.
-  ctx.save(); ctx.translate(wristX,wristY+11); ctx.rotate(.24*lift); ctx.scale(1,.79);
-  path([[-40,-9],[-40,-18,-30,-18,0,-17],[37,-18,41,-16,40,-7],
-    [40,13],[40,21,33,25,0,25],[-37,24,-40,21,-40,13]],
-    linear(-40,0,40,0,'#e82d34','#fc5450','#a4132a'),'#70222b',4);
-  path([[-38,8],[-21,15,18,15,38,8]],null,'#ffdd87',4);
-  ctx.restore();
-
-  ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
-  const scale = .86 + .14*lift;
-  ctx.scale(scale,scale);
-  glow(0,-5,79,'rgba(255,205,126,.28)','rgba(255,205,126,0)');
-  const fur = soft(-13,-27,87,'#ffe49a','#ffb751','#c05b29');
-  const blush = '#a74446';
-  function bean(u,v,w,h,r,spread) {
-    ctx.save(); ctx.translate(u,v); ctx.rotate(r);
-    const rim=mix(1.25,2.5,spread);
-    oval(0,0,w,h,spread===1?blush:linear(0,-h,0,h,'#f29e72',blush));
-    oval(0,-.3,w-rim,h-rim,linear(0,-h,0,h,'#ffcbc0','#ff978d','#ea6771'));
-    oval(-w*.25,-h*.36,w*.28,h*.18,'#fff4da',-.49);
+  // The paw is a solid mitten seen from the back. It can hold things
+  // without stretching an individual toe to match a human gesture.
+  function mitten() {
+    path([[-42,10],[-48,-11,-37,-33,-21,-33],[-12,-43,8,-43,16,-34],
+      [37,-35,50,-7,41,12],[36,29,22,39,0,39],[-23,39,-36,30,-42,10]],
+      soft(-9,-20,66,'#ffe599','#ffb856','#bb572c'),dark,4.5);
+    path([[-34,-11],[-32,-22,-23,-25]],null,'#fff2bb',4);
+    path([[-14,-30],[-6,-36,5,-32]],null,'#fff2bb',4);
+    path([[-21,-30],[-18,-25,-18,-21]],null,'#d88038',2.8);
+    path([[15,-31],[12,-26,12,-21]],null,'#d88038',2.8);
+    path([[-21,20],[-14,28,-7,23],[-2,30,6,25],[11,30,20,21]],null,'#ffd078',3.5);
+  }
+  function cuff(x,y,angle) {
+    ctx.save(); ctx.translate(x,y); ctx.rotate(angle); ctx.scale(1,.79);
+    path([[-40,-9],[-40,-18,-30,-18,0,-17],[37,-18,41,-16,40,-7],
+      [40,13],[40,21,33,25,0,25],[-37,24,-40,21,-40,13]],
+      linear(-40,0,40,0,'#e82d34','#fc5450','#a4132a'),'#70222b',4);
+    path([[-38,8],[-21,15,18,15,38,8]],null,'#ffdd87',4);
     ctx.restore();
   }
-  // Each folded toe uses one slot. The tip takes a little more room
-  // as it lifts, leaving three equally spaced slots beside it.
-  const left = -50, right = 50;
-  const split = -25+6*reach;
-  const pitch = (right-split)/3;
-  const edges = [left,split,split+pitch,split+2*pitch,right];
-  const tops = [-27-35*reach,-36+8*reach,-36+4*reach,-27];
-  const valleys = [0,-18,-24+4*reach,-18,0];
-  const tipX = (left+split)/2+4*reach;
-  const grip = [[left+2,0]];
-  for (let i=0;i<4;i++) {
-    const a=edges[i], b=edges[i+1], mid=i ? (a+b)/2 : tipX;
-    const top=tops[i], start=valleys[i], end=valleys[i+1];
-    const k=(b-a)*.33;
-    const tilt = i===0 ? -6 : 0;
-    grip.push([a+tilt,mix(start,top,.69),mid-k,top,mid,top],
-      [mid+k,top,b+(i===3?6:0),mix(end,top,.69),i===3?b-2:b,end]);
+  // A five-pointed star with softly rounded tips and little glints.
+  function wish(x,y,r,rotation) {
+    glow(x,y,r*2.3,'rgba(255,184,52,.87)','rgba(255,181,42,0)');
+    ctx.save(); ctx.translate(x,y); ctx.rotate(rotation); ctx.scale(r/42,r/42);
+    path([[-6,-38],[0,-50,6,-38],[16,-17],[39,-14],[51,-12,42,-3],
+      [25,13],[29,36],[31,48,20,42],[0,31],[-20,42],[-31,48,-29,36],
+      [-25,13],[-42,-3],[-51,-12,-39,-14],[-16,-17]],
+      linear(-5,-39,5,45,'#fffbd4','#ffdf61','#ff9b24'),'#a95623',4);
+    path([[-36,-7],[-12,-11],[0,-35],[11,-11],[36,-7]],null,'#fff9c3',4.7);
+    path([[-20,33],[0,22],[20,33]],null,'#ffc23f',4);
+    star(-10,-7,8);
+    ctx.restore();
   }
-  grip.push([45,31,26,46,0,46],[-26,46,-45,31,-48,0]);
-  const palm = [[-51,4],[-63,-18,-52,-39,-32,-33],
-    [-31,-44,-26,-50,-20,-51],[-14,-53,-6,-52,0,-45],
-    [10,-58,30,-55,32,-33],[43,-37,53,-32,55,-21],
-    [57,-14,55,-3,51,4],[50,35,29,51,0,51],[-29,51,-50,35,-51,4]];
-  function unfurl(from,to) {
-    if (!open) return from;
-    if (open === 1) return to;
-    return from.map((v,i)=>mix(v,to[i],open));
-  }
-  // Split a cubic at its midpoint so both outlines have the same toe anchors.
-  function bisect(start,curve) {
-    const [x,y]=start.slice(-2), [a,b,c,d,e,f]=curve;
-    const u=(x+3*a+3*c+e)/8, v=(y+3*b+3*d+f)/8;
-    return [[(x+a)/2,(y+b)/2,(x+2*a+c)/4,(y+2*b+d)/4,u,v],
-      [(a+2*c+e)/4,(b+2*d+f)/4,(c+e)/2,(d+f)/2,e,f]];
-  }
-  let contour = open===1 ? palm : grip;
-  if (open>0 && open<1) {
-    const out=[palm[0],...bisect(palm[0],palm[1]),palm[2],palm[3],
-      ...bisect(palm[3],palm[4]),...palm.slice(5)];
-    contour = grip.map((p,i)=>unfurl(p,out[i]));
-  }
-  path(contour,fur,dark,4.6);
-  oval(0,13-4*open,38+5*open,25+10*open,soft(0,6,36+8*open,'#fff9dc','#ffe9ad','#ffcd75'));
 
-  // The heart peeks out from beneath the curled toes.
-  ctx.save(); ctx.translate(0,19-3*open); ctx.scale(.78+.22*open,.68+.32*open);
-  path([[0,-9],[-13,-24,-33,-10,-25,7],[-21,15,-6,22,0,22],
-    [6,22,21,15,25,7],[33,-10,13,-24,0,-9]],
-    soft(-7,-12,35,'#ffb5aa','#ff8c88','#e85b68'),blush,3.2);
-  oval(-14,-6,5,3.4,'#fff0d5',-.46);
-  ctx.restore();
+  function holdClose() {
+    const hug=lift*ease(progress);
+    const x=136, y=370-118*lift+2*breath;
+    const pad=92-32*lift-10*hug;
+    const r=36+2*breath+2*hug;
+    wish(x,y-7,r,-.07+.08*breath);
+    for (const side of [-1,1]) {
+      ctx.save(); ctx.translate(x+side*pad,y+20-5*hug);
+      ctx.rotate(-side*.56);
+      path([[-31,12],[-47,39,-47,90,-8,106],[32,115,49,63,29,11]],
+        linear(-40,0,39,0,'#ee963a','#cb672c','#9d4927'),dark,4);
+      cuff(0,41,0);
+      mitten();
+      ctx.restore();
+      star(x+side*(39-4*hug),y-38,6+1.6*side*breath);
+    }
+  }
 
-  // The fold, highlight and pad all share the same centre. Each pad
-  // travels with its own toe as it opens, including the one pointing up.
-  const fold = 1-ease(open/.6);
-  for (let i=0;i<4;i++) {
-    const a=edges[i], b=edges[i+1], mid=(a+b)/2;
-    const outer=i===0 || i===3, side=i<2 ? -1 : 1;
-    const base=mix(outer ? 4 : -4, i===2 ? -1 : 3, reach);
-    const up=i===0 ? reach : 0;
-    if (fold>0 && up<1) {
-      ctx.save(); ctx.globalAlpha=fold*(1-up);
-      ctx.translate(0,-16*open);
-      const l=a+(i===0?1:0), r=b-(i===3?1:0);
-      const lower=[
-        [l,base-13],[l,base-2,l+6,base+3,mid,base+3],
-        [r-6,base+3,r,base-2,r,base-13]
-      ];
-      path([[l,base-20],...lower,[r,base-20]],
-        linear(0,base-20,0,base+3,'#ffbb5a00','#ffb250','#ed9146'));
-      path(lower,null,'#ab522e',3);
-      if (i>1) {
-        path([[mid-7,tops[i]+9],[mid-5,tops[i]+5,mid-1,tops[i]+5]],null,'#ffe299',3.8);
-      }
+  function present(x,y,ribbon) {
+    ctx.save(); ctx.translate(x,y); ctx.rotate(.09*breath);
+    glow(0,0,83,'#ffc038bc','#ffb23300');
+    path([[-33,-17],[33,-17],[33,29],[30,35,24,35],[-27,35],[-33,35,-33,29]],
+      linear(-24,-24,35,24,'#ff6654','#eb2836','#94162c'),'#641c28',4);
+    path([[-6,-17],[7,-17],[7,34],[-6,34]],'#ffd360');
+    ctx.save();ctx.translate(0,-15*ribbon);ctx.rotate(-.17*ribbon);
+    for(const side of [-1,1]) {
+      ctx.save(); ctx.scale(side,1);
+      path([[0,-25],[6,-57,33,-50,24,-35],[21,-29,13,-26,0,-25]],null,'#a55522',11);
+      path([[0,-25],[6,-57,33,-50,24,-35],[21,-29,13,-26,0,-25]],null,'#ffe379',7);
       ctx.restore();
     }
-    const padX=mix(mid+.45*up,side*(outer?36:14),open);
-    const padY=mix(mix(base-6,tops[0]+17.5,up),outer?-13:-31,open);
-    const sizeX=mix(7.2+2.2*up,outer?10.8:11.5,open);
-    const sizeY=mix(6.1+4.9*up,outer?13.1:14,open);
-    bean(padX,padY,sizeX,sizeY,side*(outer ? .47 : .18)*open,open+up);
+    path([[-38,-24],[38,-24],[38,-6],[-38,-6]],linear(0,-24,0,-6,'#ff8270','#f53039'),'#821d24',4);
+    path([[-8,-24],[8,-24],[8,-6],[-8,-6]],'#ffe482');
+    oval(0,-27,9,7,'#ffbc36');
+    ctx.restore();
+    if (ribbon>0) {
+      glow(0,-20,49*ribbon,'#fff1a9','#ffcf4200');
+      star(-12,-20,14*ribbon);
+    }
+    ctx.restore();
   }
-  const top=tops[0];
-  path([unfurl([split+5,tops[1]+10],[-27,-37]),
-    unfurl([split+7,tops[1]+5,split+11,tops[1]+5],[-24,-48,-15,-47])],null,'#fff1b8',4.2);
-  path([unfurl([tipX-8,top+10],[-51,-20]),
-    unfurl([tipX-7,top+6,tipX-2,top+5],[-48,-29,-39,-29])],null,'#fff1b2',3.8);
-  if (reach>.6) {
-    ctx.globalAlpha=ease((reach-.6)/.4);
-    glow(tipX,top-22,29,'rgba(255,188,53,1)','rgba(255,179,30,0)');
-    star(tipX,top-22,13+1.6*breath);
-    star(tipX+22,top-11,5-.8*breath);
+
+  function carry() {
+    const rising=point ? ease(progress) : 0;
+    const x=299+9*rising, y=229-35*rising+2.4*breath;
+    const hover=y-82-33*rising+4*Math.sin(t*3);
+    const sx=x+4*Math.sin(t*1.9);
+    // Move the arm as one piece, with the elbow behind the frame.
+    ctx.save(); ctx.translate(-lean+6*Math.sin(Math.PI*lift),162*(1-lift));
+    path([[175,362],[166,300,218,281,247,y+42],[261,y+26,x-28,y+16],
+      [x+33,y+16],[x+32,y+75,270,337,248,356]],
+      linear(x-63,y+10,x+9,y+58,'#ffca6c','#ea903c','#a24c2b'),dark,4);
+    cuff(x-8,y+35,.24);
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.06+.05*breath);
+    // A side view of the cupped paw. The whole rounded paw supports the gift.
+    path([[-55,-11],[-56,-26,-41,-33,-31,-24],[-24,-36,-6,-36,0,-24],
+      [7,-35,25,-34,31,-22],[45,-29,58,-15,53,0],
+      [48,21,20,31,-5,31],[-31,30,-55,15,-55,-11]],
+      soft(-13,-19,66,'#ffe69c','#ffb651','#ba572d'),dark,4.5);
+    path([[-44,-15],[-40,-23,-34,-19]],null,'#fff1bb',4);
+    path([[-30,-23],[-26,-18,-27,-14]],null,'#d58034',3);
+    path([[1,-23],[2,-19,1,-14]],null,'#d58034',3);
+    path([[31,-20],[29,-17,29,-13]],null,'#d58034',3);
+    path([[-25,9],[-13,18,-5,12],[4,21,15,10]],null,'#ffd077',3);
+    ctx.restore();
+    ctx.restore();
+
+    // Let the star drift upwards as the arm lowers. The parcel stays on the paw.
+    const depart = progress>.99 ? 1-lift : 0;
+    const propY = point ? hover-90*depart+42*(1-lift-depart) : hover+162*(1-lift)+15;
+    const alpha = ease((lift-.12)/.74);
+    if (!alpha) return;
+    ctx.save(); ctx.translate(-lean,0); ctx.globalAlpha = alpha;
+    if (point) wish(sx,propY,(36+2*breath)*(.55+.45*alpha),.13*Math.sin(2.5*t));
+    else present(sx,propY,ease((progress-.55)/.45));
+    for(let i=0;i<8;i++) {
+      const phase=(t*.62+i*.125)%1;
+      const px=sx+Math.cos(i*4.38+phase)*57;
+      const py=propY+51-112*phase;
+      star(px,py,(i%2?3:7)*Math.sin(phase*Math.PI));
+    }
+    ctx.restore();
   }
-  ctx.restore();
-  if (lift>.62) {
+
+  function waveHello() {
+    // The red cuff, foreleg and open palm rise together. No toe interpolation.
+    const swing = reduced ? 0 : Math.sin(t*(celebrate ? 5.6 : 4.3));
+    const x=304+swing*10, y=169+2.6*breath;
+    const wristX=x-11-swing*5, wristY=y+37;
+    ctx.save(); ctx.translate(-lean+6*Math.sin(Math.PI*lift),207*(1-lift));
+    path([[173,334],[177,295,201,273,230,268],
+      [wristX-38,260,wristX-32,wristY+14,wristX-30,wristY-14],
+      [wristX+34,wristY-13],[wristX+41,wristY+41,303,313,255,336]],
+      linear(wristX-60,wristY+17,wristX+16,wristY+57,'#ffc466','#ed9741','#a24628'),dark,4);
+    path([[194,295],[203,281,226,276]],null,'#ffda8c',4);
+    cuff(wristX,wristY+11,.24);
+    ctx.save(); ctx.translate(x,y); ctx.rotate(.06+swing*.27);
+    glow(0,-5,79,'rgba(255,205,126,.28)','rgba(255,205,126,0)');
+    const fur=soft(-13,-27,87,'#ffe49a','#ffb751','#c05b29');
+    const blush='#a74446';
+    path([[-51,4],[-63,-18,-52,-39,-32,-33],
+      [-31,-44,-26,-50,-20,-51],[-14,-53,-6,-52,0,-45],
+      [10,-58,30,-55,32,-33],[43,-37,53,-32,55,-21],
+      [57,-14,55,-3,51,4],[50,35,29,51,0,51],[-29,51,-50,35,-51,4]],fur,dark,4.6);
+    oval(0,9,43,35,soft(0,6,44,'#fff9dc','#ffe9ad','#ffcd75'));
+    ctx.save(); ctx.translate(0,16);
+    path([[0,-9],[-13,-24,-33,-10,-25,7],[-21,15,-6,22,0,22],
+      [6,22,21,15,25,7],[33,-10,13,-24,0,-9]],
+      soft(-7,-12,35,'#ffb5aa','#ff8c88','#e85b68'),blush,3.2);
+    oval(-14,-6,5,3.4,'#fff0d5',-.46);
+    ctx.restore();
+    for(const side of [-1,1]) {
+      for(const outer of [true,false]) {
+        const w=outer?10.8:11.5, h=outer?13.1:14;
+        ctx.save();ctx.translate(side*(outer?36:14),outer?-13:-31);
+        ctx.rotate(side*(outer ? .47 : .18));
+        oval(0,0,w,h,blush);
+        oval(0,-.3,w-2.5,h-2.5,linear(0,-h,0,h,'#ffcbc0','#ff978d','#ea6771'));
+        oval(-w*.25,-h*.36,w*.28,h*.18,'#fff4da',-.49);
+        ctx.restore();
+      }
+    }
+    path([[-27,-37],[-24,-48,-15,-47]],null,'#fff1b8',4.2);
+    path([[-51,-20],[-48,-29,-39,-29]],null,'#fff1b2',3.8);
+    ctx.restore();
     ctx.globalAlpha=ease((lift-.62)/.38);
     star(255,86+3*breath,6+1.6*Math.sin(t*4));
     star(374,191-5*breath,7-1.8*Math.sin(t*4));
+    ctx.restore();
+  }
+  if (lift>0) {
+    if (wave) waveHello();
+    else if (hugging) holdClose();
+    else carry();
   }
   ctx.restore();
 }

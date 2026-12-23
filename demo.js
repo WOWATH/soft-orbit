@@ -2,7 +2,8 @@
 // Use time within each chapter so the paw never gets ahead after a pause.
 import { chapters } from './journey.js';
 
-const poses = ['fist', 'point', 'palm', 'point'];
+// The two index-finger cues have different actions in the bear's story.
+const poses = ['fist', 'point', 'palm', 'gift'];
 const waits = [1.28, 1.02, 1, 2.16];
 const clamp = t => Math.max(0, Math.min(1,t));
 
