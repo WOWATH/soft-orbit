@@ -180,7 +180,7 @@ export function drawGuide(ctx, { time = 0, pose = 'fist', amount = 0, progress =
   const bounce = Math.sin(lift*Math.PI);
   const x = mix(226,304,lift)+lift*swing*10+14*bounce;
   const y = mix(264,point ? 204-41*ease(progress) : wave ? 169 : 178,lift)+breath*2.6-7*bounce;
-  const angle = mix(-.56,wave ? .06+swing*.27 : point ? .10 : -.12,lift);
+  const angle = mix(-.56,wave ? .06+swing*.27 : point ? .045 : -.045,lift);
   const wristX = x-11*lift-swing*5*lift;
   const wristY = y+37;
   path([[173,334],[177,295,201,273,230,268+26*(1-lift)],
@@ -204,82 +204,106 @@ export function drawGuide(ctx, { time = 0, pose = 'fist', amount = 0, progress =
   glow(0,-5,79,'rgba(255,205,126,.28)','rgba(255,205,126,0)');
   const fur = soft(-13,-27,87,'#ffe49a','#ffb751','#c05b29');
   const blush = '#a74446';
-  function bean(u,v,w,h,r) {
+  function bean(u,v,w,h,r,spread) {
     ctx.save(); ctx.translate(u,v); ctx.rotate(r);
-    oval(0,0,w,h,blush);
-    oval(0,-.3,w-2.5,h-2.5,linear(0,-h,0,h,'#ffcbc0','#ff978d','#ea6771'));
+    const rim=mix(1.25,2.5,spread);
+    oval(0,0,w,h,spread===1?blush:linear(0,-h,0,h,'#f29e72',blush));
+    oval(0,-.3,w-rim,h-rim,linear(0,-h,0,h,'#ffcbc0','#ff978d','#ea6771'));
     oval(-w*.25,-h*.36,w*.28,h*.18,'#fff4da',-.49);
     ctx.restore();
   }
-  // Uncurl all four toes from the same starting pose against the scarf.
-  // Keeping the wrist and outline continuous avoids a pop between gestures.
-  const tip = -29-38*reach;
+  // Each folded toe uses one slot. The tip takes a little more room
+  // as it lifts, leaving three equally spaced slots beside it.
+  const left = -50, right = 50;
+  const split = -25+6*reach;
+  const pitch = (right-split)/3;
+  const edges = [left,split,split+pitch,split+2*pitch,right];
+  const tops = [-27-35*reach,-36+8*reach,-36+4*reach,-27];
+  const valleys = [0,-18,-24+4*reach,-18,0];
+  const tipX = (left+split)/2+4*reach;
+  const grip = [[left+2,0]];
+  for (let i=0;i<4;i++) {
+    const a=edges[i], b=edges[i+1], mid=i ? (a+b)/2 : tipX;
+    const top=tops[i], start=valleys[i], end=valleys[i+1];
+    const k=(b-a)*.33;
+    const tilt = i===0 ? -6 : 0;
+    grip.push([a+tilt,mix(start,top,.69),mid-k,top,mid,top],
+      [mid+k,top,b+(i===3?6:0),mix(end,top,.69),i===3?b-2:b,end]);
+  }
+  grip.push([45,31,26,46,0,46],[-26,46,-45,31,-48,0]);
+  const palm = [[-51,4],[-63,-18,-52,-39,-32,-33],
+    [-31,-44,-26,-50,-20,-51],[-14,-53,-6,-52,0,-45],
+    [10,-58,30,-55,32,-33],[43,-37,53,-32,55,-21],
+    [57,-14,55,-3,51,4],[50,35,29,51,0,51],[-29,51,-50,35,-51,4]];
   function unfurl(from,to) {
     if (!open) return from;
     if (open === 1) return to;
     return from.map((v,i)=>mix(v,to[i],open));
   }
-  path([unfurl([-45,3],[-51,4]),
-    unfurl([-54,-9,-48+5*reach,tip+1,-30+4*reach,tip],[-63,-18,-52,-39,-32,-33]),
-    unfurl([-21+5*reach,tip-1,-16+5*reach,tip+7,-15+5*reach,tip+12],[-31,-44,-26,-50,-20,-51]),
-    unfurl([-12+5*reach,tip+19,-14+6*reach,-22,-13+5*reach,-27],[-14,-53,-6,-52,0,-45]),
-    unfurl([-9,-44+6*reach,9,-44+6*reach,16,-33+4*reach],[10,-58,30,-55,32,-33]),
-    unfurl([28,-36+3*reach,40,-27,39,-16],[43,-37,53,-32,55,-21]),
-    unfurl([55,-10,53,14,42,23],[57,-14,55,-3,51,4]),
-    unfurl([34,41,13,46,-2,46],[50,35,29,51,0,51]),
-    unfurl([-29,46,-45,29,-45,3],[-29,51,-50,35,-51,4])],fur,dark,4.6);
+  // Split a cubic at its midpoint so both outlines have the same toe anchors.
+  function bisect(start,curve) {
+    const [x,y]=start.slice(-2), [a,b,c,d,e,f]=curve;
+    const u=(x+3*a+3*c+e)/8, v=(y+3*b+3*d+f)/8;
+    return [[(x+a)/2,(y+b)/2,(x+2*a+c)/4,(y+2*b+d)/4,u,v],
+      [(a+2*c+e)/4,(b+2*d+f)/4,(c+e)/2,(d+f)/2,e,f]];
+  }
+  let contour = open===1 ? palm : grip;
+  if (open>0 && open<1) {
+    const out=[palm[0],...bisect(palm[0],palm[1]),palm[2],palm[3],
+      ...bisect(palm[3],palm[4]),...palm.slice(5)];
+    contour = grip.map((p,i)=>unfurl(p,out[i]));
+  }
+  path(contour,fur,dark,4.6);
   oval(0,13-4*open,38+5*open,25+10*open,soft(0,6,36+8*open,'#fff9dc','#ffe9ad','#ffcd75'));
 
   // The heart peeks out from beneath the curled toes.
-  ctx.save(); ctx.translate(0,18-2*open); ctx.scale(.74+.26*open,.57+.43*open);
+  ctx.save(); ctx.translate(0,19-3*open); ctx.scale(.78+.22*open,.68+.32*open);
   path([[0,-9],[-13,-24,-33,-10,-25,7],[-21,15,-6,22,0,22],
     [6,22,21,15,25,7],[33,-10,13,-24,0,-9]],
     soft(-7,-12,35,'#ffb5aa','#ff8c88','#e85b68'),blush,3.2);
   oval(-14,-6,5,3.4,'#fff0d5',-.46);
   ctx.restore();
-  if (open>.09) {
-    const show = ease((open-.09)/.61);
-    ctx.save(); ctx.globalAlpha=show;
-    for (const side of [-1,1]) {
-      bean(side*(32+4*open),-3-10*open,10.8,7+6.1*open,side*.47);
-      bean(side*14,-12-19*open,11.5,8+6*open,side*.18);
-    }
-    ctx.restore();
-  }
-  if (reach>0) {
-    ctx.save(); ctx.globalAlpha=reach;
-    bean(-26,tip+19,10,11.6,-.1);
-    ctx.restore();
-  }
-  if (open<.55) {
-    ctx.save(); ctx.globalAlpha=1-ease(open/.55);
-    ctx.translate(0,-23*open);
-    const curl=(u,v,w,h,rotation)=>{
-      ctx.save();ctx.translate(u,v);ctx.rotate(rotation);ctx.scale(w,h);
-      path([[-15,-6],[-19,11,-13,17,0,17],[13,17,17,7,15,-6]],
-        linear(0,-6,0,18,'#ffbc5a00','#ffb250','#e88b3f'));
-      path([[-15,0],[-15,12,-11,17,0,17],[10,17,15,10,15,1]],null,'#a95230',3.2);
-      ctx.restore();
-    };
-    curl(35,-2,.83,.87,.41);
-    curl(22,-7,.92,1,.22);
-    curl(1+2*reach,-12+2*reach,1,1.14,.08);
-    if (reach<.94) {
-      ctx.save(); ctx.globalAlpha*=1-reach;
-      curl(-27,-8,.97,1,-.2);
+
+  // The fold, highlight and pad all share the same centre. Each pad
+  // travels with its own toe as it opens, including the one pointing up.
+  const fold = 1-ease(open/.6);
+  for (let i=0;i<4;i++) {
+    const a=edges[i], b=edges[i+1], mid=(a+b)/2;
+    const outer=i===0 || i===3, side=i<2 ? -1 : 1;
+    const base=mix(outer ? 4 : -4, i===2 ? -1 : 3, reach);
+    const up=i===0 ? reach : 0;
+    if (fold>0 && up<1) {
+      ctx.save(); ctx.globalAlpha=fold*(1-up);
+      ctx.translate(0,-16*open);
+      const l=a+(i===0?1:0), r=b-(i===3?1:0);
+      const lower=[
+        [l,base-13],[l,base-2,l+6,base+3,mid,base+3],
+        [r-6,base+3,r,base-2,r,base-13]
+      ];
+      path([[l,base-20],...lower,[r,base-20]],
+        linear(0,base-20,0,base+3,'#ffbb5a00','#ffb250','#ed9146'));
+      path(lower,null,'#ab522e',3);
+      if (i>1) {
+        path([[mid-7,tops[i]+9],[mid-5,tops[i]+5,mid-1,tops[i]+5]],null,'#ffe299',3.8);
+      }
       ctx.restore();
     }
-    ctx.restore();
+    const padX=mix(mid+.45*up,side*(outer?36:14),open);
+    const padY=mix(mix(base-6,tops[0]+17.5,up),outer?-13:-31,open);
+    const sizeX=mix(7.2+2.2*up,outer?10.8:11.5,open);
+    const sizeY=mix(6.1+4.9*up,outer?13.1:14,open);
+    bean(padX,padY,sizeX,sizeY,side*(outer ? .47 : .18)*open,open+up);
   }
-  path([unfurl([-7,-26+reach*4],[-27,-37]),
-    unfurl([-4,-34+4*reach,4,-33+4*reach],[-24,-48,-15,-47])],null,'#fff1b8',4.2);
-  path([unfurl([-43+5*reach,tip+14],[-51,-20]),
-    unfurl([-42+5*reach,tip+8,-36+5*reach,tip+6],[-48,-29,-39,-29])],null,'#fff1b2',3.8);
+  const top=tops[0];
+  path([unfurl([split+5,tops[1]+10],[-27,-37]),
+    unfurl([split+7,tops[1]+5,split+11,tops[1]+5],[-24,-48,-15,-47])],null,'#fff1b8',4.2);
+  path([unfurl([tipX-8,top+10],[-51,-20]),
+    unfurl([tipX-7,top+6,tipX-2,top+5],[-48,-29,-39,-29])],null,'#fff1b2',3.8);
   if (reach>.6) {
     ctx.globalAlpha=ease((reach-.6)/.4);
-    glow(-27,tip-22,29,'rgba(255,188,53,1)','rgba(255,179,30,0)');
-    star(-27,tip-22,13+1.6*breath);
-    star(-5,tip-11,5-.8*breath);
+    glow(tipX,top-22,29,'rgba(255,188,53,1)','rgba(255,179,30,0)');
+    star(tipX,top-22,13+1.6*breath);
+    star(tipX+22,top-11,5-.8*breath);
   }
   ctx.restore();
   if (lift>.62) {
