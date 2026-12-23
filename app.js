@@ -5,6 +5,8 @@ import { chapters, createJourney, deliveryDuration } from './journey.js';
 import { createAtmosphere } from './atmosphere.js';
 import { mountWishes } from './wishes.js';
 import { createMusic } from './music.js';
+import { drawGuide } from './guide-character.js';
+import { createDirector } from './demo.js';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -17,7 +19,10 @@ const music = createMusic(enabled => {
   audioButton.setAttribute('aria-pressed', String(enabled));
   label(audioButton, (enabled ? '关闭音乐' : '播放音乐') + ' · 雪花落进拿铁里', enabled ? 'sound' : 'mute');
 });
-const journey = createJourney();
+const personal = createJourney();
+let journey = personal;
+let demo = null;
+const bear = byId('bear-guide').getContext('2d');
 const scene = createScene(canvas, { autoDeer: false, externalClock: true });
 const letter = byId('letter');
 const gift = createGift(byId('gift-canvas'),letter);
@@ -109,10 +114,10 @@ function updatePrompt(state) {
 }
 
 const {readLetter} = mountWishes({ syncPause, notify });
-byId('delivery-repeat').addEventListener('click', journey.replayDelivery);
+byId('delivery-repeat').addEventListener('click', () => journey.replayDelivery());
 letter.addEventListener('click', () => {
   if (current.phase === 'complete') readLetter();
-  else journey.unseal();
+  else if (!demo) journey.unseal();
 });
 
 function animate(now) {
@@ -121,6 +126,13 @@ function animate(now) {
   const elapsed = previousTime === undefined ? 0 : Math.min(90, now - previousTime);
   time += elapsed / 1000;
   previousTime = now;
+  if (demo) {
+    const paw = demo(current || {step:0, phase:'waiting', progress:0}, elapsed / 1000);
+    journey.setGesture(paw.gesture, now);
+    atmosphere.aim(paw.focus);
+    drawGuide(bear, {...paw, reduced: reduced.matches});
+    if (byId('bear-pose').textContent !== paw.label) byId('bear-pose').textContent = paw.label;
+  }
   const state = journey.tick(now, elapsed);
   state.deliveryTime = state.step === 4 ? state.reveal * deliveryDuration : 0;
   if (current?.step === 4 && state.step === 0) resetView();
@@ -136,6 +148,10 @@ function animate(now) {
   atmosphere.draw(story, state.step < 3 ? scene.storyFocus() : bow);
   scene.pointAt(atmosphere.pointer());
   music.update(story);
+  if (demo) {
+    const line = state.deliveryTime > 7.6 ? '愿你岁岁平安' : storyTitle(state);
+    if (byId('bear-story').textContent !== line) byId('bear-story').textContent = line;
+  }
   if (!current || current.step !== state.step || current.phase !== state.phase ||
       current.progress !== state.progress || current.charging !== state.charging ||
       current.needsRelease !== state.needsRelease || state.phase === 'revealing') updatePrompt(state);
@@ -302,9 +318,10 @@ const tracker = createHandTracker({
     stage.toggleAttribute('data-camera-on', ['requesting','loading','active'].includes(status));
     byId('camera-label').textContent = cameraStates[status];
     cameraButton.title = cameraStates[status];
-    byId('camera-preview').hidden = !['active','loading'].includes(status);
+    // Keep the inline video in layout until the first frame, even on mobile.
+    byId('camera-preview').hidden = !stage.hasAttribute('data-camera-on');
     cameraButton.setAttribute('aria-pressed', String(status === 'active'));
-    cameraStatus.textContent = status === 'loading' ? '正在载入手势…' : '请举起手';
+    cameraStatus.textContent = status === 'loading' ? '识别准备中' : '请举起手';
     if (status !== 'active') {
       previousHand = null;
       journey.setGesture(null, performance.now());
@@ -358,6 +375,7 @@ const tracker = createHandTracker({
   }
 });
 cameraButton.addEventListener('click', async () => {
+  if (demo) return;
   if (['requesting','loading','active'].includes(cameraState)) return tracker.stop();
   try { await tracker.start(); } catch { /* The tracker reports errors for the active request. */ }
 });
@@ -419,4 +437,33 @@ window.addEventListener('pagehide', event => {
   atmosphere.destroy();
   music.destroy();
 });
+function changeMode(playing, film = false) {
+  clearControls();
+  if (cameraState !== 'idle') tracker.stop();
+  journey = playing ? createJourney() : personal;
+  demo = playing ? createDirector() : null;
+  stage.toggleAttribute('data-demo', playing);
+  stage.toggleAttribute('data-film', playing && film);
+  byId('bear-demo').hidden = !playing;
+  canvas.tabIndex = playing ? -1 : 0;
+  current = null;
+  previousTime = undefined;
+  resetView();
+}
+byId('demo-start').addEventListener('click', () => {
+  guide.close();
+  syncPause();
+  changeMode(true);
+  startMusic();
+});
+byId('demo-restart').addEventListener('click', () => { changeMode(true); startMusic(); });
+byId('demo-leave').addEventListener('click', () => {
+  changeMode(false);
+  const url = new URL(location.href);
+  url.searchParams.delete('demo');
+  url.searchParams.delete('film');
+  if (location.protocol !== 'file:') history.replaceState(null, '', url);
+});
+const options = new URLSearchParams(location.search);
+if (options.get('demo') === '1') changeMode(true, options.get('film') === '1');
 animate(performance.now());

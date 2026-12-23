@@ -129,11 +129,19 @@ function createFrameInterpreter() {
   };
 }
 
-async function createDetector() {
+async function createDetector(signal) {
   async function useMainThread() {
     const { loadModel } = await import('./tracking/detector.js');
+    if (signal.aborted) throw cancelled();
     return loadModel();
   }
+  return openDetector(signal, new URL('./tracking/inference-worker.js', import.meta.url), { action: 'init' }, useMainThread);
+}
+
+const cancelled = () => new DOMException('手势识别已停止。', 'AbortError');
+
+// Shared by the hosted page and the embedded worker in an offline gift.
+async function openDetector(signal, url, init, useMainThread) {
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' ||
       typeof createImageBitmap !== 'function') {
     return useMainThread();
@@ -142,7 +150,12 @@ async function createDetector() {
   // thread lets the tree continue moving on phones and software-rendered GPUs.
   let worker;
   let rejectRequest;
-  let closed = false;
+  function close() {
+    worker?.terminate();
+    worker = null;
+    rejectRequest?.(cancelled());
+    rejectRequest = null;
+  }
   function request(message, transfers = []) {
     return new Promise((resolve, reject) => {
       rejectRequest = reject;
@@ -156,33 +169,34 @@ async function createDetector() {
     });
   }
   try {
-    worker = new Worker(new URL('./tracking/inference-worker.js', import.meta.url));
-    await request({ action: 'init' });
+    worker = new Worker(url);
+    signal.addEventListener('abort', close, { once: true });
+    await request(init);
   } catch {
-    worker?.terminate();
+    close();
+    if (signal.aborted) throw cancelled();
     return useMainThread();
+  } finally {
+    signal.removeEventListener('abort', close);
   }
   return {
     async detectForVideo(video, timestamp) {
       const bitmap = await createImageBitmap(video);
-      if (closed) {
+      if (!worker) {
         bitmap.close();
-        throw new DOMException('手势识别已停止。', 'AbortError');
+        throw cancelled();
       }
       return request({ action: 'frame', bitmap, timestamp }, [bitmap]);
     },
-    close() {
-      closed = true;
-      rejectRequest?.(new DOMException('手势识别已停止。', 'AbortError'));
-      worker.terminate();
-    },
+    close,
   };
 }
 
 export function createHandTracker({ video, onFrame, onStatus, onError }) {
   let stream = null;
   let model = null;
-  let generation = 0;
+  let session = null;
+  let watchdog;
   let pending = null;
   let scheduled = 0;
   let previousVideoTime = -1;
@@ -190,7 +204,16 @@ export function createHandTracker({ video, onFrame, onStatus, onError }) {
   let interpret = createFrameInterpreter();
   let destroyed = false;
 
-  function release() {
+  function watch(milliseconds, message) {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => fail(new Error(message)), milliseconds);
+  }
+
+  function release(error) {
+    clearTimeout(watchdog);
+    session?.abort(error);
+    session = null;
+    pending = null;
     cancelAnimationFrame(scheduled);
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
@@ -205,26 +228,26 @@ export function createHandTracker({ video, onFrame, onStatus, onError }) {
   }
 
   function fail(error) {
-    ++generation;
-    pending = null;
-    release();
+    release(error);
     onStatus?.('error');
     onError?.(error);
   }
 
   async function tick(time) {
     if (!stream || !model) return;
-    const token = generation;
+    const { signal } = session;
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
         video.currentTime !== previousVideoTime && time - lastInference >= 65) {
       lastInference = time;
       previousVideoTime = video.currentTime;
       try {
+        watch(12000, '手势识别无响应，请重新开启');
         const { landmarks, worldLandmarks } = await model.detectForVideo(video, time);
-        if (token !== generation) return;
+        if (signal.aborted) return;
+        clearTimeout(watchdog);
         onFrame?.(interpret(landmarks, worldLandmarks, video.videoWidth / video.videoHeight, time));
       } catch (error) {
-        if (token === generation) fail(error);
+        if (!signal.aborted) fail(error);
         return;
       }
     } else if (Number.isFinite(lastInference) && time - lastInference > 450) {
@@ -232,14 +255,15 @@ export function createHandTracker({ video, onFrame, onStatus, onError }) {
       interpret = createFrameInterpreter();
       onFrame?.(emptyFrame());
     }
-    if (token === generation) scheduled = requestAnimationFrame(tick);
+    if (!signal.aborted) scheduled = requestAnimationFrame(tick);
   }
 
-  async function connect(token) {
+  async function connect(signal) {
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error('请通过 localhost 或 HTTPS 打开网页，并使用支持摄像头的浏览器。');
     }
     onStatus?.('requesting');
+    watch(45000, '等待摄像头授权超时，请重新开启');
     const acquired = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } },
       audio: false,
@@ -250,49 +274,61 @@ export function createHandTracker({ video, onFrame, onStatus, onError }) {
       }
       throw error;
     });
-    if (token !== generation) {
+    if (signal.aborted) {
       acquired.getTracks().forEach((track) => track.stop());
-      throw new DOMException('摄像头启动已取消。', 'AbortError');
+      throw cancelled();
     }
     stream = acquired;
     const [track] = acquired.getVideoTracks();
     track.addEventListener('ended', () => {
-      if (generation === token) fail(new Error('摄像头已断开，请重新连接。'));
+      if (!signal.aborted) fail(new Error('摄像头已断开，请重新连接。'));
     }, { once: true });
     video.muted = true;
     video.playsInline = true;
     video.srcObject = acquired;
-    onStatus?.('loading');
+    // Receiving a MediaStream does not mean a frame can be displayed yet.
+    watch(9000, '未收到摄像头画面，请检查摄像头后重试');
     await video.play();
-    if (token !== generation) throw new DOMException('摄像头启动已取消。', 'AbortError');
-    const loaded = await createDetector();
-    if (token !== generation) {
-      loaded.close();
-      throw new DOMException('摄像头启动已取消。', 'AbortError');
+    while (!signal.aborted && (!video.videoWidth || !video.videoHeight || track.muted ||
+        video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA)) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
     }
+    if (signal.aborted) throw cancelled();
+    watch(35000, '手势载入超时，请重试或长按画面继续');
+    onStatus?.('loading');
+    const loaded = await createDetector(signal);
+    if (signal.aborted) {
+      loaded.close();
+      throw cancelled();
+    }
+    clearTimeout(watchdog);
     model = loaded;
     onStatus?.('active');
-    scheduled = requestAnimationFrame(tick);
+    if (!signal.aborted) scheduled = requestAnimationFrame(tick);
   }
 
   function start() {
     if (destroyed) return Promise.reject(new Error('手势识别器已关闭。'));
     if (pending) return pending;
     if (model) return Promise.resolve();
-    const token = ++generation;
-    pending = connect(token).catch((error) => {
-      if (token === generation) fail(error);
+    session = new AbortController();
+    const { signal } = session;
+    // A permission dialog, play() or a third-party loader can stay pending.
+    // Unblock the caller immediately even if the browser resolves them later.
+    const stopped = new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason || cancelled()), { once: true });
+    });
+    pending = Promise.race([connect(signal), stopped]).catch((error) => {
+      if (!signal.aborted) fail(error);
       throw error;
     }).finally(() => {
-      if (token === generation) pending = null;
+      if (!signal.aborted) pending = null;
     });
     return pending;
   }
 
   function stop() {
-    ++generation;
-    pending = null;
-    release();
+    release(cancelled());
     onStatus?.('idle');
   }
 

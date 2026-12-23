@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./letter.css">
   <link rel="stylesheet" href="./wishes.css">
+  <link rel="stylesheet" href="./demo.css">
 </head>
 <body>
   <svg class="symbols" aria-hidden="true"><defs>
@@ -57,6 +58,8 @@
         <li data-step="4"><svg class="icon"><use href="#gift"/></svg><span>拆礼物</span></li>
       </ol>
       <nav class="tools" aria-label="体验设置">
+        <button id="demo-restart" aria-label="重新演示" title="重新演示"><svg class="icon"><use href="#replay"/></svg></button>
+        <button id="demo-leave">自己试试</button>
         <button id="write-button" title="编辑圣诞祝福" aria-haspopup="dialog"><svg class="icon"><use href="#quill"/></svg><span>写祝福</span></button>
         <button id="audio-button" title="开启音乐" aria-label="开启音乐" aria-pressed="false"><svg class="icon"><use href="#mute"/></svg></button>
         <button id="guide-button" title="操作指南" aria-label="操作指南"><svg class="icon"><use href="#book"/></svg></button>
@@ -75,6 +78,13 @@
           <span id="journey-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="当前动作进度" aria-valuenow="0"><span id="journey-fill"></span></span>
         </button>
         <button type="button" id="delivery-repeat" title="重播送礼" aria-label="重播送礼"><svg class="icon"><use href="#replay"/></svg></button>
+      </div>
+    </div>
+    <div id="bear-demo" hidden>
+      <div class="bear-window"><canvas id="bear-guide" width="480" height="360" aria-label="红围巾小熊演示手势"></canvas></div>
+      <div class="bear-words">
+        <div class="bear-pose" id="bear-pose"></div>
+        <div id="bear-story"></div>
       </div>
     </div>
     <div id="camera-preview" hidden>
@@ -101,6 +111,7 @@
         <li><svg class="icon"><use href="#light"/></svg><strong>点灯</strong><span>张开手掌，轻轻挥动</span></li>
         <li><svg class="icon"><use href="#gift"/></svg><strong>拆礼物</strong><span>再竖起食指，或双手比心</span></li>
       </ol>
+      <button id="demo-start"><svg class="icon"><use href="#replay"/></svg>跟小熊学手势</button>
       <p>也可长按画面或空格键，松开再按。</p>
       <p class="note">拖动旋转，滚轮或双指缩放。手势仅在本机识别。</p>
     </div>
