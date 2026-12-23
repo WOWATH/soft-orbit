@@ -35,9 +35,11 @@ export function createDirector() {
     const age = time - entry;
     const lifting = clamp((age - .18) / Math.min(.65, waits[index] - .22));
     const elapsed = active ? 0 : reveal * chapters[index].revealMs / 1000;
-    const celebrate = step === 4 && elapsed > 2.2;
-    const amount = active ? lifting : 1 - clamp((elapsed - .28) / .65);
-    const pose = poses[index];
+    // Raise the tucked paw before the bear starts waving at the sleigh.
+    const greeting = step === 4 ? clamp((elapsed-1.66)/.54) : 0;
+    const celebrate = greeting === 1;
+    const amount = active ? lifting : greeting || 1 - clamp((elapsed - .28) / .65);
+    const pose = greeting ? 'palm' : poses[index];
     const gesture = active && age >= waits[index] ? chapters[index].gesture : null;
     let focus = null;
     if (active && amount > .3) {
